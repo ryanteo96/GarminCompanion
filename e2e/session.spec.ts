@@ -147,3 +147,18 @@ test('a Session shows its next-night Impact, and each Sport page the aggregate, 
   await expect(page.getByRole('heading', { name: 'The night after' })).toBeVisible();
   await expect(page.getByText(/^(Better|Worse|About usual)$/).first()).toBeVisible();
 });
+
+test('the strength list pages 10 at a time, and the page size can change', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/#/activity/strength');
+  await page.getByLabel('Chart range').selectOption('90');
+  const rows = page.locator('#sessions > li');
+  const pager = page.getByRole('navigation', { name: 'Session pages' });
+  await expect(rows).toHaveCount(10);
+  await pager.getByRole('button', { name: 'Next' }).click();
+  await expect(rows).not.toHaveCount(10);
+  await expect(pager.getByRole('button', { name: 'Next' })).toBeDisabled();
+  await pager.getByLabel('Per page').selectOption('20');
+  await expect(pager.getByRole('button', { name: 'Previous' })).toBeDisabled();
+  expect(await rows.count()).toBeGreaterThan(10);
+});

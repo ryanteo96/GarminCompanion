@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { SessionItem } from '../components/SessionItem.js';
 import { SportImpact } from '../components/Impact.js';
 import { WeekBars } from '../components/WeekBars.js';
@@ -10,10 +10,17 @@ import { useStore } from '../store.js';
 
 const monthName = (m: string): string => new Date(`${m}-15T12:00:00Z`).toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
+const PER_PAGE = [10, 20, 50];
+
 export function StrengthPage() {
   const days = useStore((s) => s.days);
   const activities = useStore((s) => s.activities);
   const sessions = useMemo(() => activities.filter((a) => sportOf(a.type) === 'strength').sort(newestFirst), [activities]);
+  const [per, setPer] = useState(10);
+  const [page, setPage] = useState(0);
+  const pages = Math.max(1, Math.ceil(sessions.length / per));
+  const at = Math.min(page, pages - 1); // a shorter range can leave the page past the end
+  const shown = sessions.slice(at * per, at * per + per);
   const weeks = useMemo(() => strengthWeeks(days, sessions), [days, sessions]);
   const months = useMemo(() => strengthMonths(sessions), [sessions]);
   const full = weeks.filter((w) => !w.partial);
@@ -60,7 +67,7 @@ export function StrengthPage() {
       <div className="card sessions-wrap">
         <h3 id="sessions-h" className="cap">{sessions.length ? `${sessions.length} Session${sessions.length === 1 ? '' : 's'} in this range` : 'No strength Sessions in this range'}</h3>
         <ul id="sessions" className="sessions" aria-labelledby="sessions-h">
-          {sessions.map((a) => {
+          {shown.map((a) => {
             const ex = a.exercises ?? [];
             const kg = ex.reduce((t, e) => t + e.volumeKg, 0);
             return (
@@ -75,6 +82,19 @@ export function StrengthPage() {
             );
           })}
         </ul>
+        {sessions.length > 10 && (
+          <nav className="pager" aria-label="Session pages">
+            <label>
+              <span>Per page</span>
+              <select value={per} onChange={(e) => { setPer(Number(e.target.value)); setPage(0); }}>
+                {PER_PAGE.map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+            <span className="muted small" aria-live="polite">{`${at * per + 1}–${at * per + shown.length} of ${sessions.length}`}</span>
+            <button type="button" className="btn small" disabled={at === 0} onClick={() => setPage(at - 1)}>Previous</button>
+            <button type="button" className="btn small" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
+          </nav>
+        )}
       </div>
       <p className="small muted">
         Muscle groups count each set 1.0 for a primary mover and 0.5 for a secondary one, summed per week (fractional sets, Pelland et al., 2025), with sets per muscle group as the unit (Schoenfeld, Ogborn and Krieger, 2017). Which groups each exercise category works is our own assignment from standard anatomy, not a published table, and it can&rsquo;t tell variations within a category apart. These are estimates, not Garmin&rsquo;s numbers, and not medical advice.
