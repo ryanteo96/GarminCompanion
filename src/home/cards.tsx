@@ -1,14 +1,16 @@
-import { useMemo, type ComponentType } from 'react';
+import { lazy, Suspense, useMemo, type ComponentType } from 'react';
 import { Today, SignalCard } from '../panels/RecoveryPanel.js';
 import { IntensityCard, StepsCard, StressCard } from '../panels/ActivityPanel.js';
 import { Sessions } from '../panels/TrainingPanel.js';
 import { WeekCard } from '../panels/WeekCard.js';
-import { MonthHeat } from '../components/MonthHeat.js';
 import { heatmap, mean, readiness, type ReadinessKey } from '../logic/stats.js';
 import { num } from '../logic/format.js';
 import { useStore } from '../store.js';
 import type { CardId } from './layout.js';
 import { Num } from '../components/Num.js';
+
+// The heatmap is the only user of GSAP, so it arrives in its own chunk just after the page.
+const MonthHeat = lazy(() => import('../components/MonthHeat.js').then((m) => ({ default: m.MonthHeat })));
 
 export interface CardDef {
   title: string;
@@ -61,7 +63,9 @@ function MonthCard() {
     <section className="card month-card" aria-labelledby="month-h">
       <h3 id="month-h" className="cap">Training load, last 5 weeks</h3>
       <div className="month">
-        <MonthHeat cells={cells} activities={activities} />
+        <Suspense fallback={<div className="heat" />}>
+          <MonthHeat cells={cells} activities={activities} />
+        </Suspense>
         <dl className="month-stats">
           {stats.map(([k, v]) => (
             <div key={k}><dt className="muted">{k}</dt><dd><Num>{String(v)}</Num></dd></div>
