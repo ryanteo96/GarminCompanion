@@ -32,6 +32,9 @@ export function RunBody({ detail: d, feel, rpe }: { detail: Detail; feel: number
           </div>
         ))}
       </dl>
+      <p className="small muted note">
+        Decoupling is how far pace-to-heart-rate slips from the first half of the run to the second. Under 5% on a steady run suggests good aerobic endurance (Friel, TrainingPeaks); that cut-off is practitioner guidance, not a validated threshold. Z2 efficiency is metres per minute per beat in your Zone 2: higher over weeks means more speed for the same effort. RPE is Borg&rsquo;s CR10 scale (Borg, 1982) and Feel is Garmin&rsquo;s five-step rating.
+      </p>
       <h3 className="cap">Pace</h3>
       <Chart title="Pace" summary={`Average ${pace(mean(mps))} per km.`} x={s.t} y={speeds.map((v) => (v == null ? null : 1000 / 60 / v))} cls="pace" flip fmt={(v) => pace(1000 / 60 / v)} />
       <h3 className="cap">Heart rate</h3>
@@ -53,9 +56,7 @@ export function RunBody({ detail: d, feel, rpe }: { detail: Detail; feel: number
           </tbody>
         </table>
       )}
-      <p className="small muted">
-        Decoupling is the drift of pace-to-heart-rate between the two halves of the run, and Z2 efficiency is metres per minute per beat in your Zone 2 (Friel, TrainingPeaks); the 5% cut-off is practitioner guidance, not validated. Feel is Garmin&rsquo;s five-step rating and RPE is Borg&rsquo;s CR10 (Borg, 1982). These are estimates, not Garmin&rsquo;s numbers, and not medical advice. Method v{m.methodVersion}.
-      </p>
+      <p className="small muted">These are estimates, not Garmin&rsquo;s numbers, and not medical advice. Method v{m.methodVersion}.</p>
     </div>
   );
 }

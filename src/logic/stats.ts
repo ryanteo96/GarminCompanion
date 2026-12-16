@@ -1,5 +1,6 @@
 // Pure analysis helpers shared by the UI and the tests.
 import type { Activity, Day, DayKey, DayWithLoad } from '../../lib/types.js';
+import { hm, hmShort, num } from './format.js';
 
 type Num = number | null | undefined;
 
@@ -102,10 +103,10 @@ export const loadBand = (r: Num): LoadBand => { const z = loadZone(r); return z 
 // The headline answers "hard or easy today?" from recovery AND load, so a spiking load can't sit
 // under a "good day" and a light load explains a low-recovery day instead of seeming to contradict it.
 const HEAD: Record<ReadinessState, Record<LoadBand, string>> = {
-  well: { light: 'Well recovered with a light load: room to push', ok: 'Good day for a hard session', spiking: 'Recovered, but your load is spiking: keep it moderate' },
-  typical: { light: 'A normal training day fits, and your load is light', ok: 'A normal training day fits', spiking: 'Your load is spiking: keep today easy' },
-  below: { light: 'Recovery is low despite a light load: keep it easy', ok: 'Take it easier today', spiking: 'Recovery is down and load is spiking: rest or go very easy' },
-  strained: { light: 'Recovery is very low even with a light load: keep it easy', ok: 'Keep today easy', spiking: 'Rest today: recovery is low and load is spiking' },
+  well: { light: 'Go hard today: you have room', ok: 'Go hard today', spiking: 'Go moderate: load is spiking' },
+  typical: { light: 'Normal day, with room to add', ok: 'Normal training day', spiking: 'Keep it easy: load is spiking' },
+  below: { light: 'Go easy, even with a light load', ok: 'Go easy today', spiking: 'Rest or go very easy' },
+  strained: { light: 'Keep it easy, even with a light load', ok: 'Keep today easy', spiking: 'Rest today' },
 };
 export const verdict = (r: Pick<Readiness, 'state'>, ratio: Num): string => HEAD[r.state][loadBand(ratio)];
 
@@ -114,19 +115,23 @@ export const verdict = (r: Pick<Readiness, 'state'>, ratio: Num): string => HEAD
 export const verdictTone = (r: Pick<Readiness, 'state'>, ratio: Num): ReadinessState =>
   loadBand(ratio) === 'spiking' && (r.state === 'well' || r.state === 'typical') ? 'below' : r.state;
 
-const PHRASE: Record<ReadinessKey, [string, string]> = {
-  hrv: ['HRV is low', 'HRV is high'],
-  restingHr: ['resting HR is high', 'resting HR is low'],
-  sleepH: ['sleep was short', 'sleep was long'],
-  bbHigh: ['Body Battery peaked low', 'Body Battery peaked high'],
+// Each driver as a reading and its gap from usual: "HRV 41 ms, 9 below usual".
+const DRIVER: Record<ReadinessKey, (v: number, d: string, up: boolean) => string> = {
+  hrv: (v, d, up) => `HRV ${num(v)} ms, ${d} ${up ? 'above' : 'below'} usual`,
+  restingHr: (v, d, up) => `resting HR ${num(v)} bpm, ${d} ${up ? 'above' : 'below'} usual`,
+  sleepH: (v, d, up) => `slept ${hm(v)}, ${d} ${up ? 'more' : 'less'} than usual`,
+  bbHigh: (v, d, up) => `Body Battery peaked at ${num(v)}, ${d} ${up ? 'above' : 'below'} usual`,
 };
 
-// One plain sentence naming the drivers that sit at least 1 standard deviation from your norm.
+// The why line under the verdict: the (at most two) drivers furthest from usual, at least 1 standard deviation out.
 export function explain(r: Pick<Readiness, 'parts'>): string {
-  const notable = r.parts.filter((p) => Math.abs(p.z) >= 1).sort((a, b) => Math.abs(b.z) - Math.abs(a.z)).slice(0, 3).map((p) => PHRASE[p.k][p.z < 0 ? 0 : 1]);
-  if (!notable.length) return 'Everything is close to your own 28-day norm.';
-  const list = notable.length > 1 ? `${notable.slice(0, -1).join(', ')} and ${notable.at(-1)}` : notable[0];
-  return `${list[0].toUpperCase()}${list.slice(1)}, compared with your own last 28 days.`;
+  const notable = r.parts.filter((p) => Math.abs(p.z) >= 1).sort((a, b) => Math.abs(b.z) - Math.abs(a.z)).slice(0, 2);
+  if (!notable.length) return 'Every signal is close to your usual.';
+  const line = notable.map((p) => {
+    const diff = p.value - p.base;
+    return DRIVER[p.k](p.value, p.k === 'sleepH' ? hmShort(Math.abs(diff)) : num(Math.abs(diff)), diff > 0);
+  }).join(' · ');
+  return `${line[0].toUpperCase()}${line.slice(1)}`;
 }
 
 export interface LoadPoint {

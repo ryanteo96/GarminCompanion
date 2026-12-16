@@ -97,13 +97,14 @@ test('readiness states, headline, driver values and explanation', () => {
   assert.equal(must(bad.parts.find((p) => p.k === 'hrv')).value, 30);
   assert.ok(must(bad.parts.find((p) => p.k === 'hrv')).base > 49);
   const why = explain(bad);
-  for (const phrase of ['HRV is low', 'sleep was short', 'Body Battery peaked low']) assert.ok(why.toLowerCase().includes(phrase.toLowerCase()), phrase);
-  assert.match(why, /^[A-Z].*compared with your own last 28 days\.$/);
+  assert.equal(why.split(' · ').length, 2, 'the why line names at most two drivers');
+  assert.match(why, /^[A-Z]/);
+  for (const part of why.split(' · ')) assert.match(part, /\d.*(below|above|less than|more than) usual$/, part);
   const good = at({ hrv: 62, restingHr: 50, sleepH: 8.8, bbHigh: 98 });
   assert.equal(good.state, 'well');
-  assert.match(explain(good), /HRV is high/);
-  assert.equal(good.parts.length, 4); // sentence names at most 3 drivers, the bars show all 4
-  assert.equal(explain(at({ hrv: 51, restingHr: 55.5, sleepH: 7.1, bbHigh: 81 })), 'Everything is close to your own 28-day norm.');
+  assert.match(explain(good), /above usual|more than usual/);
+  assert.equal(good.parts.length, 4); // the why line names at most 2 drivers, the cards show all 4
+  assert.equal(explain(at({ hrv: 51, restingHr: 55.5, sleepH: 7.1, bbHigh: 81 })), 'Every signal is close to your usual.');
   assert.equal(readiness(flat.slice(0, 5)), null);
 });
 
@@ -228,18 +229,18 @@ test('correlations show no number below 14 overlapping days', () => {
   assert.ok(edge.n >= 14 ? edge.r != null : edge.r === null, 'the threshold follows n');
 });
 
-test('verdict combines recovery and load, and never says "hard session" over a spiking load', () => {
+test('verdict combines recovery and load, and never says "hard" over a spiking load', () => {
   assert.equal(loadBand(null), 'ok');
   assert.equal(loadBand(0.79), 'light');
   assert.equal(loadBand(0.8), 'ok');
   assert.equal(loadBand(1.5), 'ok', '1.5 is still "ramping up", not spiking');
   assert.equal(loadBand(1.51), 'spiking');
   const r = (state: ReadinessState) => ({ state });
-  assert.equal(verdict(r('well'), 1.0), 'Good day for a hard session');
-  assert.equal(verdict(r('well'), null), 'Good day for a hard session', 'no load history: recovery decides');
-  assert.match(verdict(r('well'), 1.94), /load is spiking: keep it moderate/);
-  assert.doesNotMatch(verdict(r('well'), 1.94), /hard session/);
-  assert.match(verdict(r('well'), 0.5), /light load: room to push/);
+  assert.equal(verdict(r('well'), 1.0), 'Go hard today');
+  assert.equal(verdict(r('well'), null), 'Go hard today', 'no load history: recovery decides');
+  assert.match(verdict(r('well'), 1.94), /moderate: load is spiking/);
+  assert.doesNotMatch(verdict(r('well'), 1.94), /hard/);
+  assert.match(verdict(r('well'), 0.5), /you have room/);
   assert.match(verdict(r('strained'), 0.77), /despite|even with a light load/, 'explains the apparent contradiction instead of ignoring it');
   assert.match(verdict(r('strained'), 1.94), /^Rest today/);
   for (const st of ['well', 'typical', 'below', 'strained'] as const) {

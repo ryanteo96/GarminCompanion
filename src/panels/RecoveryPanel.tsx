@@ -9,7 +9,7 @@ import { NightBar } from '../components/NightBar.js';
 import { Scale } from '../components/Scale.js';
 import { useLayout } from '../layout.js';
 import { latest, series14, withAge } from '../logic/days.js';
-import { fmtDate, hm, localToday, num } from '../logic/format.js';
+import { fmtDate, hm, hmShort, localToday, num } from '../logic/format.js';
 import { explain, loadSeries, loadZone, ratioLabel, readiness, verdict, verdictTone, weekly, type LoadZone, type Readiness, type ReadinessKey } from '../logic/stats.js';
 import { useStore } from '../store.js';
 import { Num } from '../components/Num.js';
@@ -20,8 +20,8 @@ const SIGNALS: [ReadinessKey, string, string, string, string][] = [['hrv', 'hrv'
 const HOW = (
   <details className="how">
     <summary>How is this scored?</summary>
-    <p>Readiness compares last night's HRV, resting heart rate, sleep time and Body Battery peak with your own previous 28 days. 60 means typical for you, and each standard deviation from your norm moves it 20 points. Under 30 is strained, 30 to 49 below usual, 50 to 69 typical, 70 and up well recovered. It is a simple guide computed here, not a Garmin metric and not medical advice.</p>
-    <p>The load ratio is your last 7 days of training load divided by your usual week (28-day total divided by 4). Under 0.8 is lighter than usual, up to 1.3 in your sweet spot, up to 1.5 ramping up, above 1.5 spiking.</p>
+    <p>Readiness compares last night's HRV, resting heart rate, sleep time and Body Battery peak with your own previous 28 days. 60 means typical for you, and each standard deviation from your norm moves it 20 points. Under 30 is strained, 30 to 49 below usual, 50 to 69 typical, 70 and up well recovered. Judging each signal against your own rolling baseline, rather than a population norm, follows how HRV is used to monitor endurance athletes (Plews et al., 2013). It is a simple guide computed here, not a Garmin metric and not medical advice.</p>
+    <p>The load ratio is your last 7 days of training load divided by your usual week (28-day total divided by 4). Under 0.8 is lighter than usual, up to 1.3 in your sweet spot, up to 1.5 ramping up, above 1.5 spiking. Those cut-offs come from research on acute-to-chronic workload: injury risk was lowest from 0.8 to 1.3 and rose sharply above 1.5 (Gabbett, 2016).</p>
   </details>
 );
 
@@ -42,7 +42,7 @@ export function Today({ r, days, compact }: { r: Readiness | null; days: DayWith
       tone={verdictTone(r, ratio)}
       verdict={verdict(r, ratio)}
       detail={explain(r)}
-      chip={stale ? `Based on ${fmtDate(r.date)}, not today. Garmin hasn't reported today yet: sync your watch, then Refresh.` : null}
+      chip={stale ? `From ${fmtDate(r.date)}, not today · sync your watch, then Refresh` : null}
       main={
         <>
           {!compact && <p id="today-load" className="loadline">{ratio == null ? '' : `Training load ratio ${ratio.toFixed(2)}: ${ratioLabel(ratio).toLowerCase()}.`}</p>}
@@ -79,7 +79,7 @@ export function SignalCard({ k, days, r, n = 14 }: { k: ReadinessKey; days: DayW
   const sleepScore = latest(days, 'sleepScore');
   const value = latest(days, k);
   const f = k === 'sleepH' ? hm : num;
-  const short = k === 'sleepH' ? (h: number): string => hm(h).replace(/^0h /, '').replace(/ 00m$/, '') : num; // "+55m vs usual 7h"
+  const short = k === 'sleepH' ? hmShort : num; // "+55m vs usual 7h"
   const p = r?.parts.find((x) => x.k === k && x.value === value); // only compare the reading the score used
   const u = unit && ` ${unit}`;
   let delta = '';

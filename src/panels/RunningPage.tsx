@@ -68,6 +68,7 @@ export function RunningPage() {
             <Plot label={`Pace in Zone 2, per run. ${zp.length} runs, average ${pace(mean(zp.map((p) => p.speed)))} per km.`} x={zp.map(date)} y={zp.map((p) => 1000 / 60 / p.speed)} cls="pace" flip fmt={(v) => pace(1000 / 60 / v)} xFmt={dayLabel} domain={domain} dots />
             <h3 className="cap">Heart rate in Zone 2</h3>
             <Plot label={`Heart rate in Zone 2, per run. Average ${num(mean(zp.map((p) => p.hr)))} bpm.`} x={zp.map(date)} y={zp.map((p) => p.hr)} cls="hr" fmt={(v) => String(Math.round(v))} xFmt={dayLabel} domain={domain} dots />
+            <p className="small muted note">Easy running builds your aerobic base: well-trained endurance athletes do about 80% of their sessions at low intensity (Seiler, 2010). Over weeks, a faster Zone 2 pace at a steady heart rate means your aerobic fitness is improving. Heart rate creeping up at the same pace can mean fatigue, heat or illness. Zone 2 is your watch&rsquo;s own Zone 2, and these charts cover only runs with stored detail (the last 90 days).</p>
           </>
         ) : (
           <p className="small muted">No Zone 2 data yet. It needs at least 5 minutes in your watch&rsquo;s Zone 2 and a run whose detail is stored.</p>
@@ -78,16 +79,16 @@ export function RunningPage() {
         <WeekBars label={`Weekly distance. ${num(mean(weeks.map((w) => w.km)), 1)} km a week on average.${wk}`} weeks={weeks} k="km" cls="km" />
         <h3 className="cap">Weekly load from runs</h3>
         <WeekBars label={`Weekly load from runs. ${num(mean(weeks.map((w) => w.load)))} a week on average.${wk}`} weeks={weeks} k="load" cls="load" />
+        <p className="small muted note">Build up gradually. Injury risk rises when a week&rsquo;s load jumps well above what you have done over the past month (Gabbett, 2016), while the popular 10% rule did not reduce injuries when it was tested in novice runners (Buist et al., 2008). Load is Garmin&rsquo;s per-Session figure, or minutes in heart-rate zones weighted 1 to 5 (Edwards, 1993) when Garmin gave none.</p>
       </div>
       <div className="card">
         {effort('Heart rate by run', 'hr', (p) => p.hr, (v) => String(Math.round(v)), ' bpm')}
         {effort('RPE by run', 'rpe', (p) => p.rpe, (v) => num(v, 1), ' of 10')}
         {effort('Feel by run', 'feel', (p) => p.feel, feelLabel, '', [0, 25, 50, 75, 100])}
+        <p className="small muted note">How hard a run felt is a validated measure of training stress in its own right: RPE on Borg&rsquo;s CR10 scale (Borg, 1982), multiplied by minutes, is the session-RPE method (Foster et al., 2001). When the same heart rate starts to feel harder, fatigue may be building. Feel is Garmin&rsquo;s five-step rating.</p>
       </div>
       <Sessions activities={runs} since={since} />
-      <p className="small muted">
-        Zone 2 is your watch&rsquo;s own Zone 2, and Zone 2 charts cover only runs with stored detail (the last 90 days); weekly charts follow the chart range. Load is Garmin&rsquo;s per-Session figure, or Edwards (1993) from your zone minutes when Garmin gave none. Feel is Garmin&rsquo;s five-step rating and RPE is Borg&rsquo;s CR10 (Borg, 1982). These are estimates, not Garmin&rsquo;s numbers, and not medical advice.
-      </p>
+      <p className="small muted">These are estimates, not Garmin&rsquo;s numbers, and not medical advice.</p>
     </div>
   );
 }
