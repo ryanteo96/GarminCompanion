@@ -264,7 +264,7 @@
         "displayName": "Body Battery Lime",
         "cssVar": "--ink-bb",
         "canonical": "#b6e03c",
-        "light": "#4f7a00",
+        "light": "#4c7500",
         "tonalRamp": [
           "#18341f",
           "#235c31",
@@ -298,7 +298,7 @@
         "displayName": "Steps Cyan",
         "cssVar": "--ink-steps",
         "canonical": "#40c8e0",
-        "light": "#007a8c",
+        "light": "#007587",
         "tonalRamp": [
           "#163136",
           "#205660",
@@ -349,7 +349,7 @@
         "displayName": "Calories Yellow",
         "cssVar": "--ink-cal",
         "canonical": "#ffd60a",
-        "light": "#8a6a00",
+        "light": "#856600",
         "tonalRamp": [
           "#3c1019",
           "#6c1325",
