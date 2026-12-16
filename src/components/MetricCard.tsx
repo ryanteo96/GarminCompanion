@@ -4,7 +4,7 @@ import { Spark } from './Spark.js';
 import { Num } from './Num.js';
 
 // One drawn icon per signal ink, 24-unit grid at a 2.25 stroke (shapes after Lucide, ISC).
-const ICONS: Record<string, ReactNode> = {
+export const ICONS: Record<string, ReactNode> = {
   hrv: <path d="M22 12h-4l-3 9L9 3l-3 9H2" />,
   rhr: <path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z" />,
   sleep: <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />,

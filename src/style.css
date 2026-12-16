@@ -377,3 +377,21 @@ tbody tr:last-child td { border-bottom: 0; }
 .month-stats { flex: 1 1 14rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3) var(--sp-4); margin: 0; }
 .month-stats dt { color: var(--mfg); font-size: 0.875rem; }
 .month-stats dd { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
+/* ---- Recovery trend cards (visx) ---- */
+.trend { --ink: var(--text); }
+.trend[data-ink="hrv"] { --ink: var(--ink-hrv); } .trend[data-ink="rhr"] { --ink: var(--ink-rhr); }
+.trend[data-ink="sleep"] { --ink: var(--ink-sleep); } .trend[data-ink="bb"] { --ink: var(--ink-bb); }
+.trend-fig { margin: 0 0 var(--sp-2); display: flex; align-items: baseline; gap: var(--sp-2); }
+.trend-fig .cap { margin: 0; font-weight: 500; font-size: 0.8125rem; }
+.trend-fig > span:not(.cap):not(.unit) { font: 700 1.75rem/1.2 var(--round); letter-spacing: -0.02em; }
+.trend-fig .unit { color: var(--mfg); font-weight: 600; }
+.trend-plot { height: 200px; }
+.trend .empty { min-height: 200px; }
+.trend .band { fill: color-mix(in srgb, var(--ink) 15%, transparent); }
+.trend .raw { fill: none; stroke: var(--ink); stroke-opacity: 0.3; stroke-width: 1; stroke-linejoin: round; }
+.trend .avg { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.trend .last { fill: var(--ink); stroke: var(--panel); stroke-width: 2; }
+.trend .hd.ink { fill: var(--ink); }
+.trend .night { margin-bottom: var(--sp-3); }
+.seg.deep { fill: var(--sl-deep); } .seg.rem { fill: var(--sl-rem); } .seg.light { fill: var(--sl-light); } .seg.awake { fill: var(--sl-awake); }
