@@ -61,6 +61,9 @@ export async function showView(page: Page, view: (typeof VIEWS)[number]): Promis
   if (view === 'Running') {
     await page.goto('/#/activity/running');
     await expect(page.getByRole('img', { name: /^Weekly distance/ })).toBeVisible();
+    // The saved copy shows first: wait for the fresh load to replace it and the charts to measure their width.
+    await expect(page.locator('#refresh')).toBeEnabled();
+    await expect(page.locator('rect.hover').first()).toBeVisible();
     return;
   }
   await page.getByRole('tab', { name: view }).click();

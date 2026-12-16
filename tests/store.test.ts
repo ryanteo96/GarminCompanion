@@ -67,6 +67,22 @@ test('a failed fetch with a cached copy shows the stale notice', async () => {
   assert.equal(state().stale?.savedAt, savedAt);
 });
 
+test('a cached copy shows at once while the fresh load is in flight, then the fresh data replaces it', async () => {
+  localStorage.setItem('gc:data:90', cacheEntry(1, payload(30, { syncing: 2 })));
+  let answer: (r: Response) => void = () => undefined;
+  vi.stubGlobal('fetch', () => new Promise<Response>((r) => (answer = r)));
+  const done = state().load();
+  assert.equal(state().view, 'app', 'no loading screen when a copy is saved');
+  assert.equal(state().days.length, 30);
+  assert.equal(state().notice, null, "the saved copy's syncing notice is not shown again");
+  assert.equal(state().loading, true);
+  answer(new Response(JSON.stringify(payload(40)), { status: 200 }));
+  await done;
+  assert.equal(state().days.length, 40);
+  assert.equal(state().stale, null);
+  assert.equal(state().loading, false);
+});
+
 test('a superseded request is ignored', async () => {
   const signals: AbortSignal[] = [];
   let call = 0;
