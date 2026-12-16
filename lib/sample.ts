@@ -10,6 +10,13 @@ function bedWake(sleepH: number, driftMin: number): { bedtime: string; wake: str
   return { bedtime: hhmm(bed), wake: hhmm(wake) };
 }
 
+// Three rotating strength workouts: [category, sets, reps per set, kg].
+const LIFTS: [string, number, number, number][][] = [
+  [['BENCH_PRESS', 4, 8, 60], ['ROW', 4, 10, 50], ['SHOULDER_PRESS', 3, 10, 30], ['TRICEPS_EXTENSION', 3, 12, 20]],
+  [['SQUAT', 4, 6, 80], ['DEADLIFT', 3, 5, 100], ['LUNGE', 3, 10, 20], ['CALF_RAISE', 3, 15, 40]],
+  [['PULL_UP', 4, 8, 0], ['CURL', 3, 12, 14], ['PUSH_UP', 3, 15, 0], ['PLANK', 3, 1, 0]],
+];
+
 // Deterministic demo data in the same shape as normalize(). HRV is wired to sleep and prior-day
 // load so the Insights tab has real structure to find.
 export function sample(n: number, today = new Date().toISOString().slice(0, 10)): { days: Day[]; activities: Activity[] } {
@@ -37,6 +44,8 @@ export function sample(n: number, today = new Date().toISOString().slice(0, 10))
         minutes: mins, km: dow === 4 ? null : Math.round(mins * 0.17 * 100) / 100, avgHr: Math.round(135 + load / 8),
         load, te: Math.round((2 + load / 70) * 10) / 10, zones: z,
         feel: dow === 4 ? null : 25 * (1 + Math.floor(rnd() * 4)), rpe: dow === 4 ? null : 10 * (3 + Math.floor(rnd() * 5)),
+        // id was already advanced above
+        ...(dow === 4 ? { exercises: LIFTS[(id - 1) % LIFTS.length].map(([category, sets, reps, kg]) => ({ category, sets, reps: sets * reps, volumeKg: sets * reps * kg, maxKg: kg || null })) } : {}),
       });
     }
     const steps = Math.round(7500 + (train ? 3000 : 0) + noise(2500));
@@ -56,11 +65,20 @@ export function sample(n: number, today = new Date().toISOString().slice(0, 10))
   return { days, activities };
 }
 
+const camel = (c: string): string => c.toLowerCase().replace(/_([a-z])/g, (_, x: string) => x.toUpperCase()); // BENCH_PRESS -> benchPress, as the FIT SDK names it
+
 // Demo detail goes through the real parser, so it has exactly the stored shape. 30 minutes at about 5:30/km with a little heart-rate drift.
 export function sampleDetail(id: number): Detail {
   const date = (s: number): Date => new Date(Date.UTC(2026, 0, 1) + s * 1000);
   const wobble = (s: number): number => Math.sin(s / 90 + id);
   const recordMesgs = Array.from({ length: 1800 }, (_, s) => ({ timestamp: date(s), heartRate: Math.round(145 + s / 150 + 3 * wobble(s)), speed: 3 + 0.25 * wobble(s / 2) }));
   const lapMesgs = Array.from({ length: 5 }, (_, i) => ({ startTime: date(i * 360), totalElapsedTime: 360, totalDistance: 1090, avgHeartRate: 147 + 2 * i, avgSpeed: 3.03 }));
-  return buildDetail({ recordMesgs, lapMesgs, hrZoneMesgs: [140, 155, 165, 175, 185, 195].map((highBpm) => ({ highBpm })) });
+  // Strength sets ride along on every demo Session; the run body ignores them. Some sets lack a category, as on a real watch.
+  const setMesgs = LIFTS[id % LIFTS.length].flatMap(([c, sets, reps, kg], i) =>
+    Array.from({ length: sets }, (_, j) => [
+      { setType: 'active', category: i === 3 && j === 0 ? undefined : [camel(c)], repetitions: reps, weight: kg, duration: 40 },
+      { setType: 'rest', duration: 90 },
+    ]).flat(),
+  );
+  return buildDetail({ recordMesgs, lapMesgs, setMesgs, hrZoneMesgs: [140, 155, 165, 175, 185, 195].map((highBpm) => ({ highBpm })) });
 }

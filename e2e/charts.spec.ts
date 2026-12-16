@@ -13,7 +13,19 @@ async function expectCharts(page: Page, tab: string, count: number): Promise<voi
   expect(errors).toEqual([]);
 }
 
-test('Recovery draws its charts', async ({ page }) => expectCharts(page, 'Recovery', 4));
+test('Recovery draws its four trend cards with visx, over the normal range', async ({ page }) => {
+  const errors = watchErrors(page);
+  await signIn(page);
+  await page.getByRole('tab', { name: 'Recovery' }).click();
+  const plots = page.locator('figure.trend .trend-plot');
+  await expect(plots).toHaveCount(4);
+  for (const plot of await plots.all()) await expect(plot).toHaveAttribute('aria-label', /\S/);
+  await expect(page.locator('figure.trend path.avg')).toHaveCount(3);
+  await expect(page.locator('figure.trend path.band')).toHaveCount(3);
+  await expect(page.locator('figure.trend rect.seg').first()).toBeAttached();
+  await expect(page.locator('canvas')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
 test('Activity draws its charts', async ({ page }) => expectCharts(page, 'Activity', 6));
 
 test('Activity draws Fitness, Fatigue and Form with visx', async ({ page }) => {

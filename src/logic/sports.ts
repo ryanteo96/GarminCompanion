@@ -17,3 +17,5 @@ export const storesDetail = (a: { type: string; date: string }, today: string): 
 
 // A Sport with no recorded Sessions is hidden.
 export const sportsWithSessions = (activities: { type: string }[]) => SPORTS.filter((s) => activities.some((a) => sportOf(a.type) === s.slug));
+
+export const newestFirst = (a: { date: string; id: number }, b: { date: string; id: number }): number => b.date.localeCompare(a.date) || b.id - a.id;

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FEEL } from '../components/RunBody.js';
 import { Plot } from '../components/Plot.js';
+import { SportImpact } from '../components/Impact.js';
+import { SessionList } from '../components/SessionList.js';
 import { WeekBars } from '../components/WeekBars.js';
 import { fmtDate, num, pace } from '../logic/format.js';
 import { effortPoints, runWeeks, z2Points } from '../logic/running.js';
-import { sportOf } from '../logic/sports.js';
+import { newestFirst, sportOf } from '../logic/sports.js';
 import { useStore } from '../store.js';
-import { Sessions } from './TrainingPanel.js';
 
 type Z2 = Record<number, { speed: number; hr: number }>;
 
@@ -36,7 +37,6 @@ export function RunningPage() {
   const activities = useStore((s) => s.activities);
   const runs = useMemo(() => activities.filter((a) => sportOf(a.type) === 'running'), [activities]);
   const z2 = useZ2(useMemo(() => runs.map((r) => r.id), [runs]));
-  const since = (n: number): string => days.at(-n)?.date ?? '0000';
 
   const weeks = useMemo(() => runWeeks(days, runs), [days, runs]);
   const zp = useMemo(() => z2Points(runs, z2), [runs, z2]);
@@ -76,9 +76,9 @@ export function RunningPage() {
       </div>
       <div className="card">
         <h3 className="cap">Weekly distance (km)</h3>
-        <WeekBars label={`Weekly distance. ${num(mean(weeks.map((w) => w.km)), 1)} km a week on average.${wk}`} weeks={weeks} k="km" cls="km" />
+        <WeekBars label={`Weekly distance. ${num(mean(weeks.map((w) => w.km)), 1)} km a week on average.${wk}`} weeks={weeks} v={(w) => w.km} tip={(v) => `${num(v, 1)} km`} cls="km" />
         <h3 className="cap">Weekly load from runs</h3>
-        <WeekBars label={`Weekly load from runs. ${num(mean(weeks.map((w) => w.load)))} a week on average.${wk}`} weeks={weeks} k="load" cls="load" />
+        <WeekBars label={`Weekly load from runs. ${num(mean(weeks.map((w) => w.load)))} a week on average.${wk}`} weeks={weeks} v={(w) => w.load} tip={(v) => `Load ${num(v)}`} cls="load" />
         <p className="small muted note">Build up gradually. Injury risk rises when a week&rsquo;s load jumps well above what you have done over the past month (Gabbett, 2016), while the popular 10% rule did not reduce injuries when it was tested in novice runners (Buist et al., 2008). Load is Garmin&rsquo;s per-Session figure, or minutes in heart-rate zones weighted 1 to 5 (Edwards, 1993) when Garmin gave none.</p>
       </div>
       <div className="card">
@@ -87,7 +87,8 @@ export function RunningPage() {
         {effort('Feel by run', 'feel', (p) => p.feel, feelLabel, '', [0, 25, 50, 75, 100])}
         <p className="small muted note">How hard a run felt is a validated measure of training stress in its own right: RPE on Borg&rsquo;s CR10 scale (Borg, 1982), multiplied by minutes, is the session-RPE method (Foster et al., 2001). When the same heart rate starts to feel harder, fatigue may be building. Feel is Garmin&rsquo;s five-step rating.</p>
       </div>
-      <Sessions activities={runs} since={since} />
+      <SportImpact days={days} dates={runs.map((r) => r.date)} noun="runs" />
+      <SessionList sessions={[...runs].sort(newestFirst)} noun="runs" />
       <p className="small muted">These are estimates, not Garmin&rsquo;s numbers, and not medical advice.</p>
     </div>
   );

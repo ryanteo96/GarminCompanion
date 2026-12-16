@@ -109,3 +109,61 @@ test('the Running page draws Zone 2, weekly and effort charts', async ({ page })
   await expect(page.getByText("Couldn't draw this view")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('a strength Session shows its sets, reps and volume by exercise category', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/#/activity/strength');
+  await page.locator('#sessions li a').first().click();
+  const table = page.locator('table.laps');
+  await expect(table.getByRole('columnheader', { name: 'Volume' })).toBeVisible();
+  await expect(table.locator('tbody tr').first()).toBeVisible();
+  await expect(table.locator('tfoot')).toContainText('Total');
+});
+
+test('the Strength page draws weekly Sessions, a month table, a body map and the chosen group trend', async ({ page }) => {
+  const errors = watchErrors(page);
+  await signIn(page);
+  await page.goto('/#/activity/strength');
+  await expect(page.getByRole('img', { name: /^Strength Sessions per week/ }).locator('rect.bar').first()).toBeAttached();
+  const groups = page.getByRole('list', { name: 'Muscle groups' }).getByRole('button');
+  await expect(groups).toHaveCount(9);
+  await groups.filter({ hasText: 'Calves' }).click();
+  // Only the chosen group is coloured: the calves, front and back.
+  await expect(page.locator('svg.bodymap .region.on')).toHaveCount(2);
+  await expect(page.locator('svg.bodymap .region.on:not([data-muscle="calves"])')).toHaveCount(0);
+  await expect(page.getByRole('img', { name: /^Calves: weekly sets, counting 1 per set/ })).toBeVisible();
+  await expect(page.getByRole('table').filter({ hasText: 'By month' }).locator('tbody tr').first()).toBeVisible();
+  await expect(page.getByText(/Pelland et al\., 2025/)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('a Session shows its next-night Impact, and each Sport page the aggregate, labelled as association', async ({ page }) => {
+  await signIn(page);
+  for (const sport of ['running', 'strength']) {
+    await page.goto(`/#/activity/${sport}`);
+    await expect(page.locator('#impact-sport-h')).toBeVisible();
+    await expect(page.locator('section.impact').getByText(/association, not cause/)).toBeVisible();
+  }
+  // A run a few days old, so its night after is in the data.
+  const id = await page.evaluate(async () => {
+    const { days, activities } = (await (await fetch('/api/data?days=30')).json()) as { days: { date: string }[]; activities: { id: number; date: string; type: string }[] };
+    return activities.findLast((a) => a.type === 'running' && a.date < days[days.length - 3].date)?.id; // newest such run, inside any chart range
+  });
+  await page.goto(`/#/activity/running/${id}`);
+  await expect(page.getByRole('heading', { name: 'The night after' })).toBeVisible();
+  await expect(page.getByText(/^(Better|Worse|About usual)$/).first()).toBeVisible();
+});
+
+for (const sport of ['running', 'strength']) test(`the ${sport} list pages 10 at a time, and the page size can change`, async ({ page }) => {
+  await signIn(page);
+  await page.goto(`/#/activity/${sport}`);
+  await page.getByLabel('Chart range').selectOption('90');
+  const rows = page.locator('#sessions > li');
+  const pager = page.getByRole('navigation', { name: 'Session pages' });
+  await expect(rows).toHaveCount(10);
+  await pager.getByRole('button', { name: 'Next' }).click();
+  await expect(pager.getByText(/^11–/)).toBeVisible();
+  await pager.getByLabel('Per page').selectOption('20');
+  await expect(pager.getByRole('button', { name: 'Previous' })).toBeDisabled();
+  expect(await rows.count()).toBeGreaterThan(10);
+});
