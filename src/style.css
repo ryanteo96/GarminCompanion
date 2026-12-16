@@ -304,6 +304,8 @@ tbody tr:last-child td { border-bottom: 0; }
 .a-name { font-weight: 600; overflow-wrap: anywhere; } .a-date { color: var(--mfg); font-size: 0.875rem; white-space: nowrap; }
 .a-meta { display: flex; flex-wrap: wrap; gap: 2px var(--sp-4); margin-top: 2px; font-size: 0.8125rem; color: var(--mfg); }
 .a-meta span:first-child { color: var(--text); font-weight: 500; }
+.a-ex { margin: 2px 0 0; font-size: 0.8125rem; color: var(--text); }
+.a-ex span { color: var(--mfg); }
 .a-meta span:first-child::first-letter, .a-type::first-letter { text-transform: uppercase; }
 #insight-cards { grid-template-columns: 1fr; }
 .insight .head { font-weight: 500; }

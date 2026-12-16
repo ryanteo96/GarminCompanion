@@ -4,7 +4,7 @@ import { SportImpact } from '../components/Impact.js';
 import { WeekBars } from '../components/WeekBars.js';
 import { hm, num } from '../logic/format.js';
 import { sportOf } from '../logic/sports.js';
-import { catName, MUSCLES, strengthMonths, strengthWeeks, targeted } from '../logic/strength.js';
+import { catName, MUSCLES, strengthMonths, strengthWeeks } from '../logic/strength.js';
 import { useStore } from '../store.js';
 
 const newestFirst = (a: { date: string; id: number }, b: { date: string; id: number }): number => b.date.localeCompare(a.date) || b.id - a.id;
@@ -68,17 +68,10 @@ export function StrengthPage() {
             return (
               <SessionItem key={a.id} a={a}>
                 {ex.length > 0 && (
-                  <>
-                    <div className="a-meta">
-                      {ex.map((e) => (
-                        <span key={e.category}>{`${catName(e.category)} ${e.sets}×${num(e.reps / (e.sets || 1))}${e.maxKg ? ` · ${num(e.maxKg, 1)} kg` : ''}`}</span>
-                      ))}
-                    </div>
-                    <div className="a-meta">
-                      <span>{`${ex.reduce((t, e) => t + e.sets, 0)} sets, ${num(ex.reduce((t, e) => t + e.reps, 0))} reps${kg ? `, ${num(kg)} kg volume` : ''}`}</span>
-                      <span>{targeted(ex).map(cap).join(', ')}</span>
-                    </div>
-                  </>
+                  <p className="a-ex">
+                    {`${ex.reduce((t, e) => t + e.sets, 0)} sets${kg ? ` · ${num(kg)} kg` : ''} · `}
+                    <span>{ex.map((e) => catName(e.category)).join(', ')}</span>
+                  </p>
                 )}
               </SessionItem>
             );
@@ -86,7 +79,7 @@ export function StrengthPage() {
         </ul>
       </div>
       <p className="small muted">
-        Muscle groups count each set 1.0 for a primary mover and 0.5 for a secondary one, summed per week (fractional sets, Pelland et al., 2025), with sets per muscle group as the unit (Schoenfeld, Ogborn and Krieger, 2017). Which groups each exercise category works is our own assignment from standard anatomy, not a published table, and it can&rsquo;t tell variations within a category apart. Reps per set are averaged across the category. These are estimates, not Garmin&rsquo;s numbers, and not medical advice.
+        Muscle groups count each set 1.0 for a primary mover and 0.5 for a secondary one, summed per week (fractional sets, Pelland et al., 2025), with sets per muscle group as the unit (Schoenfeld, Ogborn and Krieger, 2017). Which groups each exercise category works is our own assignment from standard anatomy, not a published table, and it can&rsquo;t tell variations within a category apart. These are estimates, not Garmin&rsquo;s numbers, and not medical advice.
       </p>
     </div>
   );
