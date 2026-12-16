@@ -76,7 +76,14 @@ export const useStore = create<DashboardState>()((set, get) => {
 
   async function loadOnce(began: number): Promise<void> {
     const { range } = get();
-    if (!get().days.length) set({ view: 'boot' });
+    if (!get().days.length) {
+      // Show the saved copy at once and refresh behind it, instead of the loading screen on every open.
+      const cached = loadCache(range);
+      if (cached) {
+        apply(cached.payload, null);
+        set({ notice: null }); // its "syncing" or "left out" notice was about that older load
+      } else set({ view: 'boot' });
+    }
     let out = await fetchData(range);
     if ('superseded' in out || began !== epoch) return;
     if ('unauthorized' in out) {

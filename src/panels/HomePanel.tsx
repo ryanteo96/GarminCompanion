@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { CARDS } from '../home/cards.js';
-import { CustomizeSheet, GROUP } from '../home/CustomizeSheet.js';
-import type { CardId } from '../home/layout.js';
+import { GROUP, type CardId } from '../home/layout.js';
 import { flush, pull, useHome } from '../home/store.js';
+
+// The sheet brings drag and drop with it, so it loads on the first Customize.
+const CustomizeSheet = lazy(() => import('../home/CustomizeSheet.js').then((m) => ({ default: m.CustomizeSheet })));
 
 // Consecutive cards of one group, in order.
 const runs = (cards: CardId[]): CardId[][] =>
@@ -14,11 +16,25 @@ const runs = (cards: CardId[]): CardId[][] =>
   }, []);
 
 export function HomePanel() {
-  const sheet = useRef<HTMLDialogElement>(null);
+  const sheet = useRef<HTMLDialogElement | null>(null);
+  const [sheetOn, setSheetOn] = useState(false);
+  const openOnMount = useRef(false);
+  const setSheet = (el: HTMLDialogElement | null): void => {
+    sheet.current = el;
+    if (el && openOnMount.current) {
+      openOnMount.current = false;
+      el.showModal();
+    }
+  };
+  const customize = (): void => {
+    if (sheet.current) return sheet.current.showModal();
+    openOnMount.current = true;
+    setSheetOn(true);
+  };
   const cards = useHome((s) => s.cards);
 
   useEffect(() => {
-    void pull(() => sheet.current?.open ?? false);
+    void pull(() => openOnMount.current || (sheet.current?.open ?? false)); // a sheet still loading counts as open
     addEventListener('pagehide', flush);
     return () => {
       removeEventListener('pagehide', flush);
@@ -27,7 +43,7 @@ export function HomePanel() {
   }, []);
   return (
     <>
-      <button type="button" className="btn home-customize" onClick={() => sheet.current?.showModal()}>Customize</button>
+      <button type="button" className="btn home-customize" onClick={customize}>Customize</button>
       {cards.length === 0 && <p className="card home-empty">Every card is hidden. Use Customize to bring them back.</p>}
       {/* A heading wherever the group changes, so sections follow the owner's own order. */}
       {runs(cards).map((run) => (
@@ -45,7 +61,11 @@ export function HomePanel() {
           </div>
         </section>
       ))}
-      <CustomizeSheet ref={sheet} />
+      {sheetOn && (
+        <Suspense fallback={null}>
+          <CustomizeSheet ref={setSheet} />
+        </Suspense>
+      )}
     </>
   );
 }

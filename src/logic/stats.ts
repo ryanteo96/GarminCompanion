@@ -4,6 +4,13 @@ import { hm, hmShort, num } from './format.js';
 
 type Num = number | null | undefined;
 
+// What a chart shows, for its screen-reader label.
+export function describe(name: string, values: Num[], unit = ''): string {
+  const v = values.filter((x) => x != null);
+  if (!v.length) return `${name}: no data.`;
+  return `${name}: latest ${num(v.at(-1), 1)}${unit}, average ${num(mean(v), 1)}${unit}, range ${num(Math.min(...v), 1)} to ${num(Math.max(...v), 1)}${unit} over ${v.length} points.`;
+}
+
 export const mean = (a: Num[]): number | null => {
   const v = a.filter((x) => x != null);
   return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null;
@@ -206,6 +213,10 @@ export interface WeekPoint {
   week: string;
   v: number | null;
 }
+
+// Weekly totals with their partial weeks marked, for WeekBars. A week with no readings counts as 0.
+export const weekRows = (w: WeekPoint[], days: { date: string }[]): { week: string; partial: boolean; v: number }[] =>
+  w.map((x) => ({ week: x.week, partial: isPartialWeek(x.week, days[0].date, days[days.length - 1].date), v: x.v ?? 0 }));
 
 export function weekly(days: DayWithLoad[], key: DayKey, agg: 'sum' | 'mean' = 'sum'): WeekPoint[] {
   const g = new Map<string, number[]>();

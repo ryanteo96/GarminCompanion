@@ -4,6 +4,7 @@ import type { HomeLayout } from '../../lib/types.js';
 export const CARD_IDS = ['readiness', 'hrv', 'resting-hr', 'sleep', 'body-battery', 'month', 'sessions', 'week', 'steps', 'intensity', 'stress'] as const;
 export type CardId = (typeof CARD_IDS)[number];
 export const DEFAULT_CARDS: readonly CardId[] = CARD_IDS;
+export const GROUP = { recovery: 'This morning', training: 'Training', today: 'Activity' };
 
 // None of these change their input.
 export function move<T>(cards: readonly T[], from: number, to: number): T[] {

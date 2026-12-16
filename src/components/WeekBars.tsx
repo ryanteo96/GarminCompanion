@@ -14,14 +14,15 @@ interface BarsProps<W extends Week> {
   tip: (v: number) => string; // the hover readout of one week's value
   cls: string;
   short?: boolean; // the small multiples on the Strength page
+  goal?: number; // a dashed reference line, such as a weekly goal
 }
 
-function Svg<W extends Week>({ width, weeks, v, tip, cls, short }: BarsProps<W> & { width: number }) {
+function Svg<W extends Week>({ width, weeks, v, tip, cls, short, goal }: BarsProps<W> & { width: number }) {
   const height = short ? 110 : 140;
   const w = Math.max(width - M.left - M.right, 0);
   const h = height - M.top - M.bottom;
   const x = scaleBand<string>({ domain: weeks.map((d) => d.week), range: [0, w], padding: 0.2 });
-  const y = scaleLinear<number>({ domain: [0, Math.max(1, ...weeks.map(v))], range: [h, 0], nice: true });
+  const y = scaleLinear<number>({ domain: [0, Math.max(1, goal ?? 0, ...weeks.map(v))], range: [h, 0], nice: true });
   const every = Math.ceil(weeks.length / (short ? 3 : 6)); // keep the week labels from colliding
   return (
     <svg width={width} height={height} aria-hidden="true">
@@ -31,6 +32,7 @@ function Svg<W extends Week>({ width, weeks, v, tip, cls, short }: BarsProps<W> 
         {weeks.map((d) => (
           <rect key={d.week} className={`bar ${cls}${d.partial ? ' partial' : ''}`} x={x(d.week)} y={y(v(d))} width={x.bandwidth()} height={h - y(v(d))} />
         ))}
+        {goal != null && <line className="goal" x1={0} x2={w} y1={y(goal)} y2={y(goal)} />}
         <Hover w={w} h={h} tips={weeks.map((d) => ({ x: (x(d.week) ?? 0) + x.bandwidth() / 2, dots: [{ y: y(v(d)), cls }], lines: [`Week of ${fmtDate(d.week)}${d.partial ? ' (partial)' : ''}`, tip(v(d))] }))} />
       </Group>
     </svg>

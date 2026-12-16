@@ -1,17 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { expectDrawn, patchData, signIn, watchErrors } from './helpers.js';
-
-async function expectCharts(page: Page, tab: string, count: number): Promise<void> {
-  const errors = watchErrors(page);
-  await signIn(page);
-  await page.getByRole('tab', { name: tab }).click();
-  const canvases = page.locator('canvas:visible');
-  await expect(canvases).toHaveCount(count);
-  for (const canvas of await canvases.all()) await expect(canvas).toHaveAttribute('aria-label', /\S/);
-  await expectDrawn(canvases);
-  await expect(page.getByText("Couldn't draw this view")).toHaveCount(0);
-  expect(errors).toEqual([]);
-}
+import { expect, test } from '@playwright/test';
+import { expectPlots, patchData, signIn, watchErrors } from './helpers.js';
 
 test('Recovery draws its four trend cards with visx, over the normal range', async ({ page }) => {
   const errors = watchErrors(page);
@@ -26,7 +14,17 @@ test('Recovery draws its four trend cards with visx, over the normal range', asy
   await expect(page.locator('canvas')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
-test('Activity draws its charts', async ({ page }) => expectCharts(page, 'Activity', 6));
+test('Activity draws its charts with visx', async ({ page }) => {
+  const errors = watchErrors(page);
+  await signIn(page);
+  await page.getByRole('tab', { name: 'Activity' }).click();
+  await expectPlots(page, 5);
+  await expect(page.locator('line.goal')).toHaveCount(1);
+  await expect(page.locator('.hr-zones li')).toHaveCount(5);
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(page.getByText("Couldn't draw this view")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
 
 test('Activity draws Fitness, Fatigue and Form with visx', async ({ page }) => {
   const errors = watchErrors(page);

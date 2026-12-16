@@ -113,7 +113,13 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .running { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 .running .card > * + * { margin-top: var(--sp-5); }
 .fit-plot + .cap, .run > .cap { margin-top: var(--sp-3); }
-.bar.km, .bar.fit { fill: var(--ink-fit); } .bar.load { fill: var(--ink-load); }
+.bar.km, .bar.fit { fill: var(--ink-fit); } .bar.load { fill: var(--ink-load); } .bar.int, .hd.int { fill: var(--ink-int); }
+.goal { stroke: var(--mfg); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.ac .ln { fill: none; stroke-width: 2; stroke-linejoin: round; } .ac .ln.acute { stroke: var(--ink-load); } .ac .ln.chronic { stroke: var(--mfg); stroke-dasharray: 6 4; }
+.ac .zero { stroke: var(--rule); } .hd.acute { fill: var(--ink-load); } .hd.chronic { fill: var(--mfg); }
+.hr-zones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--sp-2) var(--sp-3); align-items: center; font-size: 0.875rem; }
+.hr-zones li { display: contents; }
+.zbar { height: 12px; border-radius: 4px; background: var(--rule); overflow: hidden; } .zbar i { display: block; height: 100%; border-radius: 4px; }
 .heat-cell { fill: var(--ink-load); } .heat-dow { fill: var(--mfg); font: 0.75rem var(--sans); }
 .bar.partial { fill-opacity: 0.45; }
 .muscles { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
@@ -162,7 +168,6 @@ main { max-width: 1180px; margin: 0 auto; padding: var(--sp-2) var(--sp-5) var(-
 .grid > .wide, .grid > .span-all { grid-column: 1 / -1; }
 figcaption, .cap { margin: 0 0 var(--sp-3); font-size: 0.9375rem; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
 .cap.pad { margin: var(--sp-5) 0 var(--sp-3); }
-.cv { position: relative; height: 230px; }
 .empty { margin: 0; height: 100%; display: grid; place-items: center; text-align: center; }
 
 /* ---- Hero: the readiness numeral, coloured by its state, over a capsule scale ---- */
@@ -363,7 +368,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .score-n { font-size: 5.5rem; }
   .card { padding: var(--sp-4); }
 }
-@media (max-width: 560px) { .mhead { font-size: 0.875rem; } .mhead .mico { width: 16px; height: 16px; } .when { flex-basis: 100%; margin-left: 0; font-size: 0.75rem; } #deltas th, #deltas td:first-child, #deltas td:last-child { white-space: normal; } #deltas th, #deltas td { padding-inline: var(--sp-1); } #deltas tr.quiet { display: none; }#acts-wrap { display: none; } .acts-list { display: block; } .cv { height: 210px; } }
+@media (max-width: 560px) { .mhead { font-size: 0.875rem; } .mhead .mico { width: 16px; height: 16px; } .when { flex-basis: 100%; margin-left: 0; font-size: 0.75rem; } #deltas th, #deltas td:first-child, #deltas td:last-child { white-space: normal; } #deltas th, #deltas td { padding-inline: var(--sp-1); } #deltas tr.quiet { display: none; }#acts-wrap { display: none; } .acts-list { display: block; } }
 @media (max-width: 380px) { .metrics { gap: var(--sp-2); } .metric { padding: var(--sp-3); } .mval { font-size: 1.75rem; } }
 
 /* Sheet entrance: slides up on a phone, in from the right on a laptop; the backdrop fades. Entrance only, so closing stays instant. */
@@ -405,6 +410,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .trend { --ink: var(--text); }
 .trend[data-ink="hrv"] { --ink: var(--ink-hrv); } .trend[data-ink="rhr"] { --ink: var(--ink-rhr); }
 .trend[data-ink="sleep"] { --ink: var(--ink-sleep); } .trend[data-ink="bb"] { --ink: var(--ink-bb); }
+.trend[data-ink="steps"] { --ink: var(--ink-steps); } .trend[data-ink="stress"] { --ink: var(--ink-stress); }
 .trend-fig { margin: 0 0 var(--sp-2); display: flex; align-items: baseline; gap: var(--sp-2); }
 .trend-fig .cap { margin: 0; font-weight: 500; font-size: 0.8125rem; }
 .trend-fig > span:not(.cap):not(.unit) { font: 700 1.75rem/1.2 var(--round); letter-spacing: -0.02em; }

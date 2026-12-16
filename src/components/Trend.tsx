@@ -4,10 +4,12 @@ import { ParentSize } from '@visx/responsive';
 import { scaleBand, scaleLinear } from '@visx/scale';
 import { Area, LinePath } from '@visx/shape';
 import type { ReactNode } from 'react';
-import { fmtDate, hm } from '../logic/format.js';
-import { band, rolling } from '../logic/stats.js';
+import type { DayKey, DayWithLoad } from '../../lib/types.js';
+import { fmtDate, hm, num } from '../logic/format.js';
+import { band, describe, mean, rolling } from '../logic/stats.js';
 import { Hover } from './Hover.js';
 import { ICONS } from './MetricCard.js';
+import { Num } from './Num.js';
 
 const M = { top: 8, right: 12, bottom: 24, left: 36 };
 const H = 200;
@@ -36,24 +38,36 @@ export function TrendCard({ ink, title, figure, label, empty, wide, lead, childr
   );
 }
 
+// One daily signal as a TrendCard: its average over the range as the figure, then the trend.
+export function TrendMetric({ days, k, ink, title, unit = '', f = (v) => num(v) }: { days: DayWithLoad[]; k: DayKey; ink: string; title: string; unit?: string; f?: (v: number) => string }) {
+  const vs = days.map((d) => d[k]);
+  const avg = mean(vs);
+  return (
+    <TrendCard ink={ink} title={title} empty={avg == null} label={`${describe(title, vs, unit && ` ${unit}`)} Shaded: your normal range.`} figure={<><span className="cap muted">Average</span> <Num>{f(avg ?? 0)}</Num> <span className="unit">{unit}</span></>}>
+      <TrendPlot dates={days.map((d) => d.date)} values={vs} fmt={f} />
+    </TrendCard>
+  );
+}
+
 // Daily readings faint, the 7-day average bold, over the owner's normal range (28-day usual +/- 1 SD), latest reading ringed.
 export function TrendPlot({ dates, values, fmt }: { dates: string[]; values: Num[]; fmt: (v: number) => string }) {
   return <ParentSize debounceTime={50}>{({ width }) => width > 0 && <TrendSvg width={width} dates={dates} values={values} fmt={fmt} />}</ParentSize>;
 }
 
 function TrendSvg({ width, dates, values, fmt }: { width: number; dates: string[]; values: Num[]; fmt: (v: number) => string }) {
-  const w = Math.max(width - M.left - M.right, 0);
   const h = H - M.top - M.bottom;
   const avg = rolling(values);
   const b = band(values);
   const seen = [...values, ...b.flatMap((r) => (r ? [r.lo, r.hi] : []))].filter((v): v is number => v != null);
-  const x = scaleLinear<number>({ domain: [0, Math.max(1, dates.length - 1)], range: [0, w] });
   const y = scaleLinear<number>({ domain: [Math.min(...seen), Math.max(...seen)], range: [h, 0], nice: true });
+  const left = Math.max(M.left, 12 + 7 * Math.max(...y.ticks(4).map((v) => fmt(v).length))); // room for "12,000"
+  const w = Math.max(width - left - M.right, 0);
+  const x = scaleLinear<number>({ domain: [0, Math.max(1, dates.length - 1)], range: [0, w] });
   const idx = dates.map((_, i) => i);
   const last = values.findLastIndex((v) => v != null);
   return (
     <svg width={width} height={H} aria-hidden="true">
-      <Group left={M.left} top={M.top}>
+      <Group left={left} top={M.top}>
         <AxisLeft scale={y} numTicks={4} tickFormat={(v) => fmt(Number(v))} axisClassName="ax" tickClassName="ax" hideAxisLine hideTicks />
         <AxisBottom scale={x} top={h} numTicks={Math.max(2, Math.min(6, Math.floor(w / 90)))} tickFormat={(v) => (Number.isInteger(Number(v)) ? fmtDate(dates[Number(v)]) : '')} axisClassName="ax" tickClassName="ax" />
         <Area className="band" data={idx} defined={(i) => b[i] != null} x={(i) => x(i)} y0={(i) => y(b[i]!.lo)} y1={(i) => y(b[i]!.hi)} />

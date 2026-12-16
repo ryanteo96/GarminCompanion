@@ -3,7 +3,7 @@ import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalList
 import { useRef, useState, type Ref } from 'react';
 import { useHome } from './store.js';
 import { CARDS } from './cards.js';
-import { CARD_IDS, type CardId } from './layout.js';
+import { CARD_IDS, GROUP, type CardId } from './layout.js';
 
 // Keeps the dragged row inside its list, vertically. A row dragged past the end would stretch the sheet's scroll
 // area and auto-scroll would then run away.
@@ -11,8 +11,6 @@ const withinList: Modifier = ({ transform, draggingNodeRect, containerNodeRect }
   const y = !draggingNodeRect || !containerNodeRect ? transform.y : Math.min(Math.max(transform.y, containerNodeRect.top - draggingNodeRect.top), containerNodeRect.bottom - draggingNodeRect.bottom);
   return { ...transform, x: 0, y };
 };
-
-export const GROUP = { recovery: 'This morning', training: 'Training', today: 'Activity' };
 
 // A card's switch: on while it is shown. The row it sits in changes when it flips, so focus is put back on the switch afterwards.
 function Switch({ id, on, toggle }: { id: CardId; on: boolean; toggle: (id: CardId) => void }) {
