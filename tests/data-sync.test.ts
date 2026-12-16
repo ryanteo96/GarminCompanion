@@ -9,6 +9,7 @@ vi.mock('@vercel/functions', () => ({ waitUntil: () => undefined }));
 afterEach(() => {
   delete process.env.GARMIN_API_KEY;
   vi.unstubAllGlobals();
+  vi.useRealTimers();
   sync.mockClear();
 });
 
@@ -26,6 +27,8 @@ function fakeRes() {
 }
 
 test('on a real load the response is sent first, then stored detail syncs for the live activities', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-06T12:00:00Z')); // the server ignores a browser date more than a day from its own
   process.env.GARMIN_API_KEY = 'k';
   process.env.DASHBOARD_PASSWORD = 'p';
   process.env.SESSION_SECRET = 's'.repeat(20);
