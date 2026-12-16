@@ -119,12 +119,12 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 @media (max-width: 820px) { .muscles { grid-template-columns: minmax(0, 1fr); } .bodymap { max-width: 340px; justify-self: center; } }
 .muscles h4 { margin: var(--sp-4) 0 var(--sp-1); font-weight: 600; }
 .bodymap { width: 100%; height: auto; }
-.bodymap .body { fill: var(--muscle); }
-.bodymap .region { fill: color-mix(in srgb, var(--ink-load) var(--k, 100%), var(--muscle)); cursor: pointer; }
-.bodymap .body, .bodymap .region { stroke: var(--panel); stroke-width: 0.9; stroke-linejoin: round; }
-.bodymap .region[data-empty] { fill: var(--muscle); }
-.bodymap .region.on { stroke: var(--text); stroke-width: 1.2; }
-.body-label { fill: var(--mfg); font: 0.5rem var(--sans); text-anchor: middle; }
+.bodymap .body, .bodymap .region { fill: var(--muscle); }
+.bodymap .hair { fill: var(--field); }
+.bodymap .region { cursor: pointer; }
+.bodymap .region.on { fill: var(--ink-load); }
+@media (hover: hover) { .bodymap .region:not(.on):hover { fill: color-mix(in srgb, var(--ink-load) 35%, var(--muscle)); } }
+.body-label { fill: var(--mfg); font: 56px var(--sans); text-anchor: middle; }
 .muscle-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 2px var(--sp-3); }
 .muscle-list button { width: 100%; min-height: 44px; display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-2); font: 500 0.875rem var(--sans); color: var(--text); background: none; border: 0; border-radius: var(--r-ctl); cursor: pointer; text-align: left; }
 .muscle-list button:hover { background: var(--panel-2); }

@@ -48,10 +48,10 @@ export function StrengthPage() {
       </div>
       <div className="card">
         <h3 className="cap">Weekly sets per muscle group</h3>
-        <p className="small muted">Average over full weeks. A stronger colour means more sets; tap a group for its trend.</p>
+        <p className="small muted">Average sets a week over full weeks. Tap a group, in the list or on the body, to highlight it and see its trend.</p>
         {summarised ? (
           <div className="muscles">
-            <BodyMap level={perWeek} selected={pick} onSelect={setPick} />
+            <BodyMap selected={pick} onSelect={setPick} />
             <div>
               <ul className="muscle-list" aria-label="Muscle groups">
                 {MUSCLES.map((m) => (

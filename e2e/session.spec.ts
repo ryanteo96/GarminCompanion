@@ -125,10 +125,12 @@ test('the Strength page draws weekly Sessions, a month table, a body map and the
   await signIn(page);
   await page.goto('/#/activity/strength');
   await expect(page.getByRole('img', { name: /^Strength Sessions per week/ }).locator('rect.bar').first()).toBeAttached();
-  await expect(page.locator('svg.bodymap .region')).toHaveCount(12); // shoulders, calves and the back (traps) show on both views
   const groups = page.getByRole('list', { name: 'Muscle groups' }).getByRole('button');
   await expect(groups).toHaveCount(9);
   await groups.filter({ hasText: 'Calves' }).click();
+  // Only the chosen group is coloured: the calves, front and back.
+  await expect(page.locator('svg.bodymap .region.on')).toHaveCount(2);
+  await expect(page.locator('svg.bodymap .region.on:not([data-muscle="calves"])')).toHaveCount(0);
   await expect(page.getByRole('img', { name: /^Calves: weekly sets, counting 1 per set/ })).toBeVisible();
   await expect(page.getByRole('table').filter({ hasText: 'By month' }).locator('tbody tr').first()).toBeVisible();
   await expect(page.getByText(/Pelland et al\., 2025/)).toBeVisible();
