@@ -14,16 +14,21 @@ test('the night after is compared with the 7-day usual: HRV as a percent on a lo
   const usual = Math.exp([48, 52, 50, 49, 51, 50, 50].map(Math.log).reduce((a, b) => a + b) / 7);
   assert.ok(Math.abs(i.hrv!.usual - usual) < 1e-9);
   assert.ok(Math.abs(i.hrv!.change - (40 / usual - 1) * 100) < 1e-9);
-  assert.equal(i.hrv!.dir, 'lower');
+  assert.equal(i.hrv!.verdict, 'worse', 'HRV down');
   assert.equal(i.rhr!.usual, 50);
   assert.equal(i.rhr!.change, 5);
-  assert.equal(i.rhr!.dir, 'higher');
+  assert.equal(i.rhr!.verdict, 'worse', 'resting HR up');
+});
+
+test('higher HRV and lower resting HR are better', () => {
+  const i = impactOf(week([50, 50, 50, 50, 50, 50, 50], [50, 50, 50, 50, 50, 50, 50], { hrv: 60, restingHr: 45 }), '2026-11-07')!;
+  assert.deepEqual([i.hrv!.verdict, i.rhr!.verdict], ['better', 'better']);
 });
 
 test('a change within half the day-to-day SD is about usual', () => {
   const i = impactOf(week([40, 60, 40, 60, 40, 60, 50], [50, 50, 50, 50, 50, 50, 50], { hrv: 52, restingHr: 50 }), '2026-11-07')!;
-  assert.equal(i.hrv!.dir, 'usual');
-  assert.equal(i.rhr!.dir, 'usual', 'no variation and no change');
+  assert.equal(i.hrv!.verdict, 'usual');
+  assert.equal(i.rhr!.verdict, 'usual', 'no variation and no change');
 });
 
 test('nothing is shown until the night after exists, or with under 3 days of usual', () => {
@@ -39,6 +44,6 @@ test('impactSummary averages the nights after, counts each day once, and skips S
   assert.equal(s.n, 1);
   assert.equal(s.hrv!.n, 1);
   assert.ok(Math.abs(s.hrv!.change + 10) < 1e-9);
-  assert.deepEqual([s.hrv!.lower, s.rhr!.change, s.rhr!.higher], [1, 2, 1]);
+  assert.deepEqual([s.hrv!.worse, s.rhr!.change, s.rhr!.worse], [1, 2, 1]);
   assert.deepEqual(impactSummary(days, []), { n: 0, hrv: null, rhr: null });
 });

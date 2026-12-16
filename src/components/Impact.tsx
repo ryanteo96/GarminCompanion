@@ -1,24 +1,25 @@
 import type { Day } from '../../lib/types.js';
 import { num } from '../logic/format.js';
-import { impactOf, impactSummary, type Direction, type Signal } from '../logic/impact.js';
+import { impactOf, impactSummary, type NightChange, type NightsSummary, type Verdict } from '../logic/impact.js';
 import { shift } from '../logic/stats.js';
 import { Num } from './Num.js';
 
-const WORD: Record<Direction, string> = { higher: 'Higher than usual', lower: 'Lower than usual', usual: 'About usual' };
+// The verdict word and its colour, as RecoveryPanel's metric cards show them.
+const WORD: Record<Verdict, [string, string]> = { better: ['good', 'Better'], worse: ['bad', 'Worse'], usual: ['', 'About usual'] };
 const signed = (x: number, dp = 0): string => `${x < 0 ? '−' : '+'}${num(Math.abs(x), dp)}`;
 
 const NOTE = (
   <p className="small muted">
-    Compares the night after with your usual: the 7-day mean up to that day, on a log scale for HRV (Plews et al.). A change within half your day-to-day variation counts as about usual (Buchheit, 2014). This shows association, not cause: sleep, stress, illness and other training move these too. These are estimates, not Garmin&rsquo;s numbers, and not medical advice.
+    Compares the night after with your 7-day usual: the mean of the 7 days up to that day, on a log scale for HRV (Plews et al.). A change within half your day-to-day variation counts as about usual (Buchheit, 2014). This shows association, not cause: sleep, stress, illness and other training move these too. These are estimates, not Garmin&rsquo;s numbers, and not medical advice.
   </p>
 );
 
-function Fact({ label, s, unit, delta }: { label: string; s: Signal | null; unit: string; delta: string }) {
+function Fact({ label, s, unit, delta }: { label: string; s: NightChange | null; unit: string; delta: string }) {
   return (
     <div>
       <dt className="cap">{label}</dt>
       <dd><Num>{s ? `${num(s.value)} ${unit}` : '—'}</Num></dd>
-      {s && <dd className="small"><b>{WORD[s.dir]}</b>{` · ${delta} vs usual ${num(s.usual)} ${unit}`}</dd>}
+      {s && <dd className="small"><span className={`pill ${WORD[s.verdict][0]}`.trim()}>{WORD[s.verdict][1]}</span>{` · ${delta} vs 7-day usual ${num(s.usual)} ${unit}`}</dd>}
     </div>
   );
 }
@@ -39,6 +40,16 @@ export function SessionImpact({ days, date }: { days: Day[]; date: string }) {
   );
 }
 
+function SportFact({ label, s, value }: { label: string; s: NightsSummary | null; value: (s: NightsSummary) => string }) {
+  return (
+    <div>
+      <dt className="cap">{label}</dt>
+      <dd><Num>{s ? value(s) : '—'}</Num></dd>
+      {s && <dd className="small">{`Average vs your 7-day usual over ${s.n} night${s.n === 1 ? '' : 's'}; worse than usual after ${s.worse} of them`}</dd>}
+    </div>
+  );
+}
+
 // A Sport's Sessions taken together. `noun` is plural: "runs", "strength Sessions".
 export function SportImpact({ days, dates, noun }: { days: Day[]; dates: string[]; noun: string }) {
   const s = impactSummary(days, dates);
@@ -49,16 +60,8 @@ export function SportImpact({ days, dates, noun }: { days: Day[]; dates: string[
       <h3 id="impact-sport-h" className="cap">{`The night after your ${noun}`}</h3>
       {s.n ? (
         <dl className="session-facts">
-          <div>
-            <dt className="cap">HRV</dt>
-            <dd><Num>{s.hrv ? `${signed(s.hrv.change)}%` : '—'}</Num></dd>
-            {s.hrv && <dd className="small">{`Average vs your usual over ${s.hrv.n} night${s.hrv.n === 1 ? '' : 's'}; lower than usual after ${s.hrv.lower} of them`}</dd>}
-          </div>
-          <div>
-            <dt className="cap">Resting heart rate</dt>
-            <dd><Num>{s.rhr ? `${signed(s.rhr.change, 1)} bpm` : '—'}</Num></dd>
-            {s.rhr && <dd className="small">{`Average vs your usual over ${s.rhr.n} night${s.rhr.n === 1 ? '' : 's'}; higher than usual after ${s.rhr.higher} of them`}</dd>}
-          </div>
+          <SportFact label="HRV" s={s.hrv} value={(x) => `${signed(x.change)}%`} />
+          <SportFact label="Resting heart rate" s={s.rhr} value={(x) => `${signed(x.change, 1)} bpm`} />
         </dl>
       ) : (
         <p className="small muted">{`Not enough data yet: this needs ${noun} with HRV or resting heart rate on the night after and on at least 3 of the 7 days before.`}</p>

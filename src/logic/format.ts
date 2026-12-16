@@ -13,3 +13,4 @@ export const pace = (mps: number | null | undefined): string => {
   const s = Math.round(1000 / mps);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
+export const sentenceCase = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);

@@ -1,0 +1,3 @@
+# Muscle groups per exercise category are our own assignment
+
+An exception to ADR 0004. Weekly sets per muscle group need to know which groups each Garmin exercise category works, and no published table maps Garmin's categories to muscle groups. So the app uses its own assignment from standard anatomy (issue #12): a primary and a secondary list per category in `src/logic/strength.ts`. The counting method still cites published work (fractional sets, Pelland et al. 2025; sets per muscle group, Schoenfeld, Ogborn and Krieger 2017). The page says plainly that the assignment is ours, not a published table. Categories with no clear groups (olympic lifts, total body, plyometrics, carries, cardio, warm-up) count toward none. If a published mapping appears, it replaces this one.

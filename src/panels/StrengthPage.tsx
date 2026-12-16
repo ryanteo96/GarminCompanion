@@ -2,15 +2,13 @@ import { useMemo } from 'react';
 import { SessionItem } from '../components/SessionItem.js';
 import { SportImpact } from '../components/Impact.js';
 import { WeekBars } from '../components/WeekBars.js';
-import { hm, num } from '../logic/format.js';
-import { sportOf } from '../logic/sports.js';
+import { hm, num, sentenceCase } from '../logic/format.js';
+import { newestFirst, sportOf } from '../logic/sports.js';
+import { mean } from '../logic/stats.js';
 import { catName, MUSCLES, strengthMonths, strengthWeeks } from '../logic/strength.js';
 import { useStore } from '../store.js';
 
-const newestFirst = (a: { date: string; id: number }, b: { date: string; id: number }): number => b.date.localeCompare(a.date) || b.id - a.id;
 const monthName = (m: string): string => new Date(`${m}-15T12:00:00Z`).toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' });
-const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
-const mean = (a: number[]): number => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
 
 export function StrengthPage() {
   const days = useStore((s) => s.days);
@@ -27,7 +25,7 @@ export function StrengthPage() {
       <h2 className="sr-only">Strength</h2>
       <div className="card">
         <h3 className="cap">Sessions per week</h3>
-        <WeekBars label={`Strength Sessions per week. ${num(mean(full.map((w) => w.sessions)), 1)} a week on average over full weeks.${wk}`} weeks={weeks} v={(w) => w.sessions} tip={(v) => `${v} Session${v === 1 ? '' : 's'}`} cls="load" />
+        <WeekBars label={`Strength Sessions per week. ${num(mean(full.map((w) => w.sessions)) ?? 0, 1)} a week on average over full weeks.${wk}`} weeks={weeks} v={(w) => w.sessions} tip={(v) => `${v} Session${v === 1 ? '' : 's'}`} cls="load" />
         <table className="laps">
           <caption className="cap">By month</caption>
           <thead><tr><th>Month</th><th>Sessions</th><th>Time</th><th>Sets</th></tr></thead>
@@ -49,8 +47,8 @@ export function StrengthPage() {
           <div className="muscles">
             {MUSCLES.map((m) => (
               <div key={m}>
-                <h4 className="small">{cap(m)} <span className="muted">{num(mean(full.map((w) => w.muscles[m])), 1)} a week</span></h4>
-                <WeekBars label={`${cap(m)}: weekly sets, counting 1 per set as a primary mover and 0.5 as a secondary one. ${num(mean(full.map((w) => w.muscles[m])), 1)} a week on average over full weeks.${wk}`} weeks={weeks} v={(w) => w.muscles[m]} tip={(v) => `${num(v, 1)} sets`} cls="fit" short />
+                <h4 className="small">{sentenceCase(m)} <span className="muted">{num(mean(full.map((w) => w.muscles[m])) ?? 0, 1)} a week</span></h4>
+                <WeekBars label={`${sentenceCase(m)}: weekly sets, counting 1 per set as a primary mover and 0.5 as a secondary one. ${num(mean(full.map((w) => w.muscles[m])) ?? 0, 1)} a week on average over full weeks.${wk}`} weeks={weeks} v={(w) => w.muscles[m]} tip={(v) => `${num(v, 1)} sets`} cls="fit" short />
               </div>
             ))}
           </div>

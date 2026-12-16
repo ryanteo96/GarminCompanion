@@ -145,5 +145,5 @@ test('a Session shows its next-night Impact, and each Sport page the aggregate, 
   });
   await page.goto(`/#/activity/running/${id}`);
   await expect(page.getByRole('heading', { name: 'The night after' })).toBeVisible();
-  await expect(page.getByText(/(Higher than usual|Lower than usual|About usual)/).first()).toBeVisible();
+  await expect(page.getByText(/^(Better|Worse|About usual)$/).first()).toBeVisible();
 });
