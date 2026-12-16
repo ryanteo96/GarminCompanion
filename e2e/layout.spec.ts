@@ -18,11 +18,11 @@ test('no horizontal overflow at 320 px', async ({ page }) => {
 test('charts rebuild after a resize and a dark-scheme switch', async ({ page }) => {
   const errors = watchErrors(page);
   await signIn(page);
-  await page.getByRole('tab', { name: 'Recovery' }).click();
+  await page.getByRole('tab', { name: 'Activity' }).click(); // Recovery is visx now; Activity still draws with Chart.js
   await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ colorScheme: 'dark' });
   const canvases = page.locator('canvas:visible');
-  await expect(canvases).toHaveCount(4);
+  await expect(canvases).toHaveCount(6);
   for (const canvas of await canvases.all()) await expect(canvas).toHaveAttribute('aria-label', /\S/);
   await expectDrawn(canvases);
   await expect(page.getByText("Couldn't draw this view")).toHaveCount(0);

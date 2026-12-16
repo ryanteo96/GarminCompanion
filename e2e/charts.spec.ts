@@ -17,7 +17,7 @@ test('Recovery draws its four trend cards with visx, over the normal range', asy
   const errors = watchErrors(page);
   await signIn(page);
   await page.getByRole('tab', { name: 'Recovery' }).click();
-  const plots = page.locator('figure.trend [role="img"]');
+  const plots = page.locator('figure.trend .trend-plot');
   await expect(plots).toHaveCount(4);
   for (const plot of await plots.all()) await expect(plot).toHaveAttribute('aria-label', /\S/);
   await expect(page.locator('figure.trend path.avg')).toHaveCount(3);

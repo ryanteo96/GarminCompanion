@@ -141,7 +141,7 @@ test('a Session shows its next-night Impact, and each Sport page the aggregate, 
   // A run a few days old, so its night after is in the data.
   const id = await page.evaluate(async () => {
     const { days, activities } = (await (await fetch('/api/data?days=30')).json()) as { days: { date: string }[]; activities: { id: number; date: string; type: string }[] };
-    return activities.find((a) => a.type === 'running' && a.date < days[days.length - 3].date)?.id;
+    return activities.findLast((a) => a.type === 'running' && a.date < days[days.length - 3].date)?.id; // newest such run, inside any chart range
   });
   await page.goto(`/#/activity/running/${id}`);
   await expect(page.getByRole('heading', { name: 'The night after' })).toBeVisible();
