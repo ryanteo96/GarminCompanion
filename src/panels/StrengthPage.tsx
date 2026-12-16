@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { SessionItem } from '../components/SessionItem.js';
+import { SportImpact } from '../components/Impact.js';
 import { WeekBars } from '../components/WeekBars.js';
 import { hm, num } from '../logic/format.js';
 import { sportOf } from '../logic/sports.js';
@@ -57,6 +58,7 @@ export function StrengthPage() {
           <p className="small muted">No exercise summary from Garmin for these Sessions yet. It appears once your watch records the exercises.</p>
         )}
       </div>
+      <SportImpact days={days} dates={sessions.map((r) => r.date)} noun="strength Sessions" />
       <div className="sessions-wrap">
         <h3 id="sessions-h" className="cap">{sessions.length ? `${sessions.length} Session${sessions.length === 1 ? '' : 's'} in this range` : 'No strength Sessions in this range'}</h3>
         <ul id="sessions" className="sessions" aria-labelledby="sessions-h">

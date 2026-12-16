@@ -353,6 +353,9 @@ tbody tr:last-child td { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .session-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--sp-3); margin: var(--sp-3) 0; }
 .session-facts dd { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+.session-facts dd.small { margin-top: 2px; font: 400 0.8125rem/1.4 var(--sans); letter-spacing: 0; color: var(--mfg); }
+.session-facts dd.small b { font-weight: 600; color: var(--text); }
+.session-page .impact { margin-top: var(--sp-5); }
 .a-name a { color: inherit; text-decoration: none; } .a-name a:hover { text-decoration: underline; }
 .heat { position: relative; max-width: 100%; }
 /* GSAP moves everything on the heatmap: the cells' swell, the ring and the card. */

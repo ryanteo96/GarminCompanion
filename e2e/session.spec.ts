@@ -130,3 +130,20 @@ test('the Strength page draws weekly Sessions, a month table and a chart per mus
   await expect(page.getByText(/Pelland et al\., 2025/)).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('a Session shows its next-night Impact, and each Sport page the aggregate, labelled as association', async ({ page }) => {
+  await signIn(page);
+  for (const sport of ['running', 'strength']) {
+    await page.goto(`/#/activity/${sport}`);
+    await expect(page.locator('#impact-sport-h')).toBeVisible();
+    await expect(page.locator('section.impact').getByText(/association, not cause/)).toBeVisible();
+  }
+  // A run a few days old, so its night after is in the data.
+  const id = await page.evaluate(async () => {
+    const { days, activities } = (await (await fetch('/api/data?days=30')).json()) as { days: { date: string }[]; activities: { id: number; date: string; type: string }[] };
+    return activities.find((a) => a.type === 'running' && a.date < days[days.length - 3].date)?.id;
+  });
+  await page.goto(`/#/activity/running/${id}`);
+  await expect(page.getByRole('heading', { name: 'The night after' })).toBeVisible();
+  await expect(page.getByText(/(Higher than usual|Lower than usual|About usual)/).first()).toBeVisible();
+});
