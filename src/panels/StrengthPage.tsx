@@ -59,7 +59,7 @@ export function StrengthPage() {
         )}
       </div>
       <SportImpact days={days} dates={sessions.map((r) => r.date)} noun="strength Sessions" />
-      <div className="sessions-wrap">
+      <div className="card sessions-wrap">
         <h3 id="sessions-h" className="cap">{sessions.length ? `${sessions.length} Session${sessions.length === 1 ? '' : 's'} in this range` : 'No strength Sessions in this range'}</h3>
         <ul id="sessions" className="sessions" aria-labelledby="sessions-h">
           {sessions.map((a) => {
