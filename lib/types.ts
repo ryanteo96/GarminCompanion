@@ -44,6 +44,16 @@ export interface Activity {
   zones: number[];
   feel: number | null; // 0 to 100 in steps of 25, runs only
   rpe: number | null; // Borg CR10 x 10, runs only
+  exercises?: Exercise[]; // strength only: Garmin's per-category summary from the activity list
+}
+
+// One exercise category in a strength Session, as Garmin's activity list sums it.
+export interface Exercise {
+  category: string; // Garmin's key, e.g. BENCH_PRESS
+  sets: number;
+  reps: number;
+  volumeKg: number; // weight x reps over the sets
+  maxKg: number | null;
 }
 
 // The Home card layout: shown card ids in order, and when it was last changed (ms since epoch). Shared by the UI and /api/layout.
@@ -113,6 +123,7 @@ export interface RawActivity {
   hrTimeInZone_5?: Metric;
   directWorkoutFeel?: Metric;
   directWorkoutRpe?: Metric;
+  summarizedExerciseSets?: { category?: string | null; sets?: Metric; reps?: Metric; volume?: Metric; maxWeight?: Metric }[] | null;
 }
 export interface RawInput {
   daily: Raw<RawDaily>[];

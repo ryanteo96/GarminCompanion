@@ -4,6 +4,8 @@ import { fmtDate, localToday, num } from '../logic/format.js';
 import { BACKFILL_DAYS, sportOf, SPORTS, storesDetail, type SportSlug } from '../logic/sports.js';
 import type { Detail } from '../../lib/fit.js';
 import { RunBody } from '../components/RunBody.js';
+import { StrengthBody } from '../components/StrengthBody.js';
+import { SessionImpact } from '../components/Impact.js';
 import { useStore } from '../store.js';
 import { Num } from '../components/Num.js';
 
@@ -24,6 +26,7 @@ function useDetail(id: number, skip: boolean): { stored: boolean | null; detail:
 
 export function SessionPage({ sport, id }: { sport: SportSlug; id: number }) {
   const a = useStore((s) => s.activities).find((x) => x.id === id);
+  const days = useStore((s) => s.days);
   const old = !!a && !storesDetail(a, localToday()); // a Session of another Sport redirects below
   const { stored, detail } = useDetail(id, !a || old);
   // Not in the loaded range, or filed under another Sport: land on the Sport page, or the right Session URL.
@@ -51,6 +54,8 @@ export function SessionPage({ sport, id }: { sport: SportSlug; id: number }) {
         ))}
       </dl>
       {sport === 'running' && detail && <RunBody detail={detail} feel={a.feel} rpe={a.rpe} />}
+      {sport === 'strength' && detail && <StrengthBody detail={detail} />}
+      <SessionImpact days={days} date={a.date} />
       {old ? (
         <p className="muted small" role="status">Detail isn't stored for Sessions older than {BACKFILL_DAYS} days.</p>
       ) : (

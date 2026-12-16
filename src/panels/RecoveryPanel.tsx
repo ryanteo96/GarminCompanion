@@ -1,16 +1,15 @@
 import { useMemo } from 'react';
 import type { DayKey, DayWithLoad } from '../../lib/types.js';
-import { bar, describe, trend, type Dataset, type DrawOpts } from '../chart.js';
+import { describe } from '../chart.js';
 import { Battery } from '../components/Battery.js';
-import { ChartCard } from '../components/ChartCard.js';
 import { Hero } from '../components/Hero.js';
 import { MetricCard } from '../components/MetricCard.js';
 import { NightBar } from '../components/NightBar.js';
 import { Scale } from '../components/Scale.js';
-import { useLayout } from '../layout.js';
+import { SleepPlot, TrendCard, TrendPlot } from '../components/Trend.js';
 import { latest, series14, withAge } from '../logic/days.js';
 import { fmtDate, hm, hmShort, localToday, num } from '../logic/format.js';
-import { explain, loadSeries, loadZone, ratioLabel, readiness, verdict, verdictTone, weekly, type LoadZone, type Readiness, type ReadinessKey } from '../logic/stats.js';
+import { explain, loadSeries, loadZone, mean, ratioLabel, readiness, verdict, verdictTone, weekly, type LoadZone, type Readiness, type ReadinessKey } from '../logic/stats.js';
 import { useStore } from '../store.js';
 import { Num } from '../components/Num.js';
 
@@ -115,68 +114,52 @@ function Cards({ days, r }: { days: DayWithLoad[]; r: Readiness | null }) {
   );
 }
 
-interface Spec {
-  type: 'line' | 'bar';
-  labels: string[];
-  datasets: Dataset[];
-  opts: DrawOpts;
-}
-
 const byWeek = (d: DayWithLoad[], k: DayKey): Map<string, number | null> => new Map(weekly(d, k, 'mean').map((x) => [x.week, x.v]));
+
+// The four Signals over the chart range, each in its ink over your normal range, and the sleep stages.
+function Charts({ days }: { days: DayWithLoad[] }) {
+  const dates = useMemo(() => days.map((d) => d.date), [days]);
+  const short = days.length <= 31; // nightly sleep bars for a month or less, weekly averages beyond
+  const sleep = useMemo(
+    () =>
+      short
+        ? days.map((d) => ({ label: fmtDate(d.date), deep: d.deepH, rem: d.remH, light: d.lightH, awake: d.awakeH }))
+        : [...byWeek(days, 'sleepH').keys()].map((week) => {
+            const m = (k: DayKey) => byWeek(days, k).get(week);
+            return { label: fmtDate(week), deep: m('deepH'), rem: m('remH'), light: m('lightH'), awake: m('awakeH') };
+          }),
+    [days, short],
+  );
+  const trend = (k: DayKey, ink: string, title: string, unit: string, f: (v: number) => string = (v) => num(v)) => {
+    const vs = days.map((d) => d[k]);
+    const avg = mean(vs);
+    return (
+      <TrendCard ink={ink} title={title} empty={avg == null} label={`${describe(title, vs, unit && ` ${unit}`)} Shaded: your normal range.`} figure={<><span className="cap muted">Average</span> <Num>{f(avg ?? 0)}</Num> <span className="unit">{unit}</span></>}>
+        <TrendPlot dates={dates} values={vs} fmt={f} />
+      </TrendCard>
+    );
+  };
+  const sleepAvg = mean(days.map((d) => d.sleepH));
+  return (
+    <div className="grid">
+      {trend('hrv', 'hrv', 'Heart rate variability', 'ms')}
+      {trend('restingHr', 'rhr', 'Resting heart rate', 'bpm')}
+      {trend('bbHigh', 'bb', 'Body Battery, daily peak', '')}
+      <TrendCard ink="sleep" title={short ? 'Sleep stages, nightly' : 'Sleep stages, weekly average per night'} empty={sleepAvg == null} label={`Sleep stages (deep, REM, light, awake) in hours. ${describe('Total sleep', days.map((d) => d.sleepH), ' h')}`} figure={<><span className="cap muted">Average</span> <Num>{hm(sleepAvg)}</Num> <span className="unit">asleep</span></>} lead={<NightBar days={days} />}>
+        <SleepPlot bars={sleep} tipTitle={(l) => (short ? l : `Week of ${l}`)} />
+      </TrendCard>
+    </div>
+  );
+}
 
 export function RecoveryPanel() {
   const days = useStore((s) => s.days);
-  const { token } = useLayout();
   const r = useMemo(() => readiness(days), [days]);
-
-  const spec = useMemo(() => {
-    const dates = days.map((x) => fmtDate(x.date));
-    const col = (k: DayKey) => days.map((x) => x[k]);
-    const css = token;
-
-    // Ninety floating bars read as a solid wall, so past a month the peak is a line with its usual range, like HRV.
-    const short = days.length <= 31;
-    const bb: Spec = short
-      ? {
-          type: 'bar',
-          labels: dates,
-          datasets: [{ ...bar('Daily range', days.map((x) => (x.bbLow != null && x.bbHigh != null ? ([x.bbLow, x.bbHigh] as [number, number]) : null)), css('--ink-bb')), borderSkipped: false }],
-          opts: { summary: describe('Body Battery daily high', col('bbHigh')), yRange: { min: 0, max: 100 } },
-        }
-      : { type: 'line', labels: dates, datasets: trend(col('bbHigh'), css('--ink-bb'), 'Daily peak', css('--mfg')), opts: { summary: describe('Body Battery daily peak', col('bbHigh')), whole: true, yRange: { max: 100 } } };
-
-    // Nightly bars for a month or less; weekly averages beyond that, where 90 slim bars read as texture.
-    const stage = (k: DayKey) => (short ? col(k) : [...byWeek(days, k).values()]);
-    const seg = (name: string, k: DayKey, t: string): Dataset => ({ ...bar(name, stage(k), css(t)), borderColor: css('--panel'), borderWidth: 1 });
-    const sleep: Spec = {
-      type: 'bar',
-      labels: short ? dates : [...byWeek(days, 'sleepH').keys()].map(fmtDate),
-      datasets: [seg('Deep', 'deepH', '--sl-deep'), seg('REM', 'remH', '--sl-rem'), seg('Light', 'lightH', '--sl-light'), seg('Awake', 'awakeH', '--sl-awake')],
-      opts: { stacked: true, summary: `Sleep stages (deep, REM, light, awake) in hours. ${describe('Total sleep', col('sleepH'), ' h')}`, tipTitle: short ? undefined : (items) => `Week of ${items[0].label}` },
-    };
-
-    return {
-      hrv: { type: 'line', labels: dates, datasets: trend(col('hrv'), css('--ink-hrv'), 'Daily HRV', css('--mfg')), opts: { summary: describe('HRV', col('hrv'), ' ms'), whole: true } } satisfies Spec,
-      rhr: { type: 'line', labels: dates, datasets: trend(col('restingHr'), css('--ink-rhr'), 'Resting HR', css('--mfg')), opts: { summary: describe('Resting heart rate', col('restingHr'), ' bpm'), whole: true } } satisfies Spec,
-      bb,
-      sleep,
-      bbCaption: short ? 'Body Battery, daily low to high' : 'Body Battery, daily peak',
-      sleepCaption: short ? 'Sleep stages, nightly (hours)' : 'Sleep stages, weekly average per night (hours)',
-    };
-  }, [days, token]);
-
   return (
     <>
       <Today r={r} days={days} />
       <Cards days={days} r={r} />
-      <div className="grid">
-        <ChartCard caption="Heart rate variability (ms)" canvasId="c-hrv" {...spec.hrv} />
-        <ChartCard caption="Resting heart rate (bpm)" canvasId="c-rhr" {...spec.rhr} />
-        <ChartCard caption={spec.bbCaption} captionId="cap-bb" canvasId="c-bb" {...spec.bb} />
-        <ChartCard caption={spec.sleepCaption} captionId="cap-sleep" canvasId="c-sleep" wide {...spec.sleep}>
-          <NightBar days={days} />
-        </ChartCard>
-      </div>
+      <Charts days={days} />
     </>
   );
 }
