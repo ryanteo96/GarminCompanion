@@ -75,9 +75,9 @@ export function RunningPage() {
       </div>
       <div className="card">
         <h3 className="cap">Weekly distance (km)</h3>
-        <WeekBars label={`Weekly distance. ${num(mean(weeks.map((w) => w.km)), 1)} km a week on average.${wk}`} weeks={weeks} k="km" cls="km" />
+        <WeekBars label={`Weekly distance. ${num(mean(weeks.map((w) => w.km)), 1)} km a week on average.${wk}`} weeks={weeks} v={(w) => w.km} tip={(v) => `${num(v, 1)} km`} cls="km" />
         <h3 className="cap">Weekly load from runs</h3>
-        <WeekBars label={`Weekly load from runs. ${num(mean(weeks.map((w) => w.load)))} a week on average.${wk}`} weeks={weeks} k="load" cls="load" />
+        <WeekBars label={`Weekly load from runs. ${num(mean(weeks.map((w) => w.load)))} a week on average.${wk}`} weeks={weeks} v={(w) => w.load} tip={(v) => `Load ${num(v)}`} cls="load" />
       </div>
       <div className="card">
         {effort('Heart rate by run', 'hr', (p) => p.hr, (v) => String(Math.round(v)), ' bpm')}

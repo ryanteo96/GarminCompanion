@@ -1,11 +1,12 @@
 import { Navigate, NavLink, useParams } from 'react-router';
-import { isSport, SPORTS, sportOf, sportsWithSessions } from '../logic/sports.js';
+import { isSport, sportsWithSessions } from '../logic/sports.js';
 import { useStore } from '../store.js';
 import { FitnessCard } from '../components/FitnessCard.js';
 import { ActivityPanel } from './ActivityPanel.js';
 import { RunningPage } from './RunningPage.js';
 import { SessionPage } from './SessionPage.js';
-import { Sessions, TrainingPanel } from './TrainingPanel.js';
+import { StrengthPage } from './StrengthPage.js';
+import { TrainingPanel } from './TrainingPanel.js';
 
 // Chips for All and each Sport that has Sessions. replace, not push, like the tabs.
 export function SportChips() {
@@ -20,19 +21,6 @@ export function SportChips() {
   );
 }
 
-// Interim Sport body: its recent Sessions only. The Running and Strength pages replace it.
-function SportStub({ slug }: { slug: string }) {
-  const days = useStore((s) => s.days);
-  const mine = useStore((s) => s.activities).filter((a) => sportOf(a.type) === slug);
-  const since = (n: number): string => days.at(-n)?.date ?? '0000';
-  return (
-    <>
-      <h2 className="sr-only">{SPORTS.find((s) => s.slug === slug)?.name}</h2>
-      <Sessions activities={mine} since={since} />
-    </>
-  );
-}
-
 export function ActivityRoute() {
   const { sport, id } = useParams();
   if (id && !isSport(sport)) return <Navigate to="/activity" replace />;
@@ -43,8 +31,8 @@ export function ActivityRoute() {
         <SessionPage sport={sport} id={Number(id)} />
       ) : sport === 'running' ? (
         <RunningPage />
-      ) : isSport(sport) ? (
-        <SportStub slug={sport} />
+      ) : sport === 'strength' ? (
+        <StrengthPage />
       ) : (
         // Training merges into Activity in its own ticket; until then All shows both.
         <>

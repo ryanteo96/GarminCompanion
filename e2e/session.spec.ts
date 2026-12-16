@@ -109,3 +109,24 @@ test('the Running page draws Zone 2, weekly and effort charts', async ({ page })
   await expect(page.getByText("Couldn't draw this view")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('a strength Session shows its sets, reps and volume by exercise category', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/#/activity/strength');
+  await page.locator('#sessions li a').first().click();
+  const table = page.locator('table.laps');
+  await expect(table.getByRole('columnheader', { name: 'Volume' })).toBeVisible();
+  await expect(table.locator('tbody tr').first()).toBeVisible();
+  await expect(table.locator('tfoot')).toContainText('Total');
+});
+
+test('the Strength page draws weekly Sessions, a month table and a chart per muscle group', async ({ page }) => {
+  const errors = watchErrors(page);
+  await signIn(page);
+  await page.goto('/#/activity/strength');
+  await expect(page.getByRole('img', { name: /^Strength Sessions per week/ }).locator('rect.bar').first()).toBeAttached();
+  await expect(page.getByRole('img', { name: /weekly sets, counting 1 per set/ })).toHaveCount(9);
+  await expect(page.getByRole('table').filter({ hasText: 'By month' }).locator('tbody tr').first()).toBeVisible();
+  await expect(page.getByText(/Pelland et al\., 2025/)).toBeVisible();
+  expect(errors).toEqual([]);
+});
