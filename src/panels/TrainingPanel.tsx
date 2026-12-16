@@ -54,7 +54,7 @@ export function LoadHero({ last, compact, children }: { last: LoadPoint; compact
         compact ? undefined : (
           <details className="how">
             <summary>What is training load?</summary>
-            <p>Training load is the score Garmin gives each activity for how demanding it was, added up over a week. The ratio divides your last 7 days by your usual week (your 28-day total divided by 4). Under 0.8 is lighter than usual, up to 1.3 your sweet spot, up to 1.5 ramping up, and above that spiking. It describes your own recent pattern, not a limit, and it is not medical advice.</p>
+            <p>Training load is the score Garmin gives each activity for how demanding it was, added up over a week. The ratio divides your last 7 days by your usual week (your 28-day total divided by 4). Under 0.8 is lighter than usual, up to 1.3 your sweet spot, up to 1.5 ramping up, and above that spiking: the zones where injury risk was lowest and where it rose sharply in Gabbett (2016). It describes your own recent pattern, not a limit, and it is not medical advice.</p>
           </details>
         )
       }
