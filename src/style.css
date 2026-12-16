@@ -121,8 +121,9 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .bodymap { width: 100%; height: auto; }
 .bodymap .body { fill: var(--panel-2); }
 .bodymap .region { fill: var(--ink-load); cursor: pointer; }
-.bodymap .region[data-empty] { fill: var(--panel-2); stroke: var(--rule); }
-.bodymap .region.on { stroke: var(--text); stroke-width: 1.5; }
+.bodymap .region { stroke: var(--panel); stroke-width: 0.8; stroke-linejoin: round; }
+.bodymap .region[data-empty] { fill: var(--panel-3); fill-opacity: 0.5; }
+.bodymap .region.on { stroke: var(--text); stroke-width: 1.2; }
 .body-label { fill: var(--mfg); font: 0.5rem var(--sans); text-anchor: middle; }
 .muscle-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 2px var(--sp-3); }
 .muscle-list button { width: 100%; min-height: 44px; display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-2); font: 500 0.875rem var(--sans); color: var(--text); background: none; border: 0; border-radius: var(--r-ctl); cursor: pointer; text-align: left; }
