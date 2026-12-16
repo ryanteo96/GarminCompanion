@@ -118,6 +118,7 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .laps { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .laps th, .laps td { text-align: left; padding: var(--sp-1) var(--sp-2); }
 .laps caption { text-align: left; }
+.laps tfoot th, .laps tfoot td { border-top: 1px solid var(--rule); font-weight: 600; }
 .fit .zero, .ax line { stroke: var(--rule); }
 .ax text { fill: var(--mfg); font: 0.75rem var(--sans); }
 .chips { display: inline-flex; max-width: 100%; gap: 2px; overflow-x: auto; margin-bottom: var(--sp-4); padding: 3px; border-radius: var(--r-ctl); background: var(--panel-2); }

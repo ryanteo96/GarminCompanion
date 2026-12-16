@@ -1,6 +1,6 @@
 // Garmin Connect Personal API client. Endpoints and field names follow Garmin's Swagger spec
 // (developer.garmin.com/gc-developer-program/personal/swagger-docs).
-import type { Activity, Day, RawActivity, RawDaily, RawHrv, RawInput, RawSleep, Skipped } from './types.js';
+import type { Activity, Day, Exercise, RawActivity, RawDaily, RawHrv, RawInput, RawSleep, Skipped } from './types.js';
 
 const BASE = 'https://personal.connectapi.garmin.com';
 let tok: { value: string | null; at: number } = { value: null, at: 0 };
@@ -71,6 +71,10 @@ export function clock(ts: string | number | null | undefined): string | null {
   return Number.isFinite(ms) && ms > 1e11 ? new Date(ms).toISOString().slice(11, 16) : null;
 }
 
+// shortcut: volume and maxWeight read as grams, as Garmin Connect stores weights; confirm against Connect on the first real strength Session.
+const exercises = (list: NonNullable<RawActivity['summarizedExerciseSets']>): Exercise[] =>
+  list.flatMap((e) => (e.category ? [{ category: e.category, sets: e.sets ?? 0, reps: e.reps ?? 0, volumeKg: (e.volume ?? 0) / 1000, maxKg: e.maxWeight == null ? null : e.maxWeight / 1000 }] : []));
+
 const hours = (s: number | null | undefined): number | null => (s == null ? null : Math.round((s / 3600) * 100) / 100);
 
 export function normalize({ daily = [], hrv = [], sleep = [], acts = [] }: Partial<RawInput>): { days: Day[]; activities: Activity[]; skipped: Skipped } {
@@ -128,6 +132,7 @@ export function normalize({ daily = [], hrv = [], sleep = [], acts = [] }: Parti
       te: a.aerobicTrainingEffect ?? null,
       feel: a.directWorkoutFeel ?? null,
       rpe: a.directWorkoutRpe ?? null,
+      ...(a.summarizedExerciseSets?.length ? { exercises: exercises(a.summarizedExerciseSets) } : {}),
       zones: [a.hrTimeInZone_1, a.hrTimeInZone_2, a.hrTimeInZone_3, a.hrTimeInZone_4, a.hrTimeInZone_5].map((s) => s ?? 0), // seconds
     }));
 
