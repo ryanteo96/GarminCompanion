@@ -29,7 +29,6 @@
     "@visx/responsive": "^4.0.0",
     "@visx/scale": "^4.0.0",
     "@visx/shape": "^4.0.0",
-    "chart.js": "^4.6.1",
     "fflate": "^0.8.3",
     "gsap": "^3.15.1",
     "react": "^19.3.1",

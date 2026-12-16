@@ -1,12 +1,11 @@
 import { useMemo } from 'react';
 import type { DayKey, DayWithLoad } from '../../lib/types.js';
-import { alpha, bar, describe, line, trend, weekBars } from '../chart.js';
-import { ChartCard } from '../components/ChartCard.js';
 import { MetricCard } from '../components/MetricCard.js';
-import { useLayout } from '../layout.js';
+import { TrendMetric } from '../components/Trend.js';
+import { WeekBars } from '../components/WeekBars.js';
 import { avg7, dayWhen, latest, series14 } from '../logic/days.js';
-import { fmtDate, num } from '../logic/format.js';
-import { mean, weekly } from '../logic/stats.js';
+import { num } from '../logic/format.js';
+import { describe, isPartialWeek, mean, weekly, weekRows } from '../logic/stats.js';
 import { useStore } from '../store.js';
 
 const GOAL = 150; // Garmin's weekly intensity-minutes goal
@@ -20,7 +19,7 @@ export function StepsCard({ days, n = 14 }: { days: DayWithLoad[]; n?: number })
 export function IntensityCard({ days }: { days: DayWithLoad[] }) {
   const weeks = weekly(days, 'intensityMin');
   const thisWeek = weeks.at(-1)?.v;
-  const partial = weekBars(weeks, days, '').last;
+  const partial = weeks.length > 0 && isPartialWeek(weeks[weeks.length - 1].week, days[0].date, days[days.length - 1].date);
   return (
     <MetricCard
       ink="int"
@@ -41,35 +40,8 @@ export function StressCard({ days, n = 14 }: { days: DayWithLoad[]; n?: number }
 
 export function ActivityPanel() {
   const days = useStore((s) => s.days);
-  const { token } = useLayout();
-
-  const { im, imBars } = useMemo(() => {
-    const weeks = weekly(days, 'intensityMin');
-    return { im: weeks, imBars: weekBars(weeks, days, token('--ink-int')) };
-  }, [days, token]);
-
-  const spec = useMemo(() => {
-    const dates = days.map((x) => fmtDate(x.date));
-    const col = (k: DayKey) => days.map((x) => x[k]);
-    const roll = days.map((_, i) => mean(days.slice(Math.max(0, i - 6), i + 1).map((x) => x.steps)));
-    return {
-      steps: {
-        labels: dates,
-        datasets: [bar('Steps', col('steps'), alpha(token('--ink-steps'), 0.45)), { ...line('7-day average', roll, token('--ink-steps')), type: 'line' as const, borderWidth: 3, pointRadius: 0 }],
-        opts: { summary: describe('Daily steps', col('steps')) },
-      },
-      im: {
-        labels: im.map((x) => fmtDate(x.week)),
-        datasets: [bar('Intensity minutes', im.map((x) => x.v), imBars.colors), { ...line('Goal', im.map(() => GOAL), token('--mfg'), true), type: 'line' as const, pointRadius: 0 }],
-        opts: { summary: describe('Weekly intensity minutes', im.map((x) => x.v)), tipTitle: imBars.title },
-      },
-      stress: {
-        labels: dates,
-        datasets: trend(col('stress'), token('--ink-stress'), 'Average stress'),
-        opts: { summary: describe('Average stress', col('stress')), whole: true },
-      },
-    };
-  }, [days, im, imBars, token]);
+  const im = useMemo(() => weekRows(weekly(days, 'intensityMin'), days), [days]);
+  const wk = im.some((w) => w.partial) ? ' Lighter bars are partial weeks.' : '';
 
   return (
     <>
@@ -80,9 +52,12 @@ export function ActivityPanel() {
         <StressCard days={days} />
       </div>
       <div className="grid">
-        <ChartCard caption="Daily steps" canvasId="c-steps" type="bar" {...spec.steps} />
-        <ChartCard caption={`Weekly intensity minutes${imBars.any ? ' (lighter = partial week)' : ''}`} captionId="cap-im" canvasId="c-im" type="bar" {...spec.im} />
-        <ChartCard caption="Average stress" canvasId="c-stress" type="line" {...spec.stress} />
+        <TrendMetric days={days} k="steps" ink="steps" title="Daily steps" />
+        <figure className="card">
+          <figcaption>Weekly intensity minutes</figcaption>
+          <WeekBars label={`${describe('Weekly intensity minutes', im.map((w) => w.v))} Dashed: the ${GOAL}-minute goal.${wk}`} weeks={im} v={(w) => w.v} tip={(v) => `${num(v)} min`} cls="int" goal={GOAL} />
+        </figure>
+        <TrendMetric days={days} k="stress" ink="stress" title="Average stress" />
       </div>
     </>
   );

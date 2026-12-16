@@ -55,7 +55,6 @@ Garmin Connect Web > Personal API Key > Create Key. The key is shown once and ex
   - `home/`: the Home cards, their layout functions and store, and the Customize sheet
   - `panels/`, `components/`: one panel per tab, and the shared cards, charts and controls
   - `logic/`: readiness, load ratio, correlations and formatting (pure functions)
-  - `chart.ts`, `layout.tsx`: Chart.js dataset builders, and the colour-scheme / width context that rebuilds charts
 - `api/login.ts`, `api/data.ts`, `api/logout.ts`, `api/layout.ts`: password login (signed HttpOnly cookie), the data endpoint, sign-out, and the synced Home layout
 - `lib/`: `garmin.ts` (token exchange, date-window chunking, field mapping), `sample.ts` (demo data), `settings.ts` (a small key/value store in Neon), `types.ts` (the payload shared with the app)
 - `tools/api-plugin.ts`: serves `api/` under `npm run dev` and `npm run preview`

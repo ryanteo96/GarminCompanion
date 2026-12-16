@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectDrawn, LEGACY, signIn, TAB_NAMES, watchErrors } from './helpers.js';
+import { expectPlots, LEGACY, signIn, TAB_NAMES, watchErrors } from './helpers.js';
 
 test('no horizontal overflow at 320 px', async ({ page }) => {
   // Known defect in the old app: the absolutely positioned .sr-only spans in the Insights table escape
@@ -18,13 +18,10 @@ test('no horizontal overflow at 320 px', async ({ page }) => {
 test('charts rebuild after a resize and a dark-scheme switch', async ({ page }) => {
   const errors = watchErrors(page);
   await signIn(page);
-  await page.getByRole('tab', { name: 'Activity' }).click(); // Recovery is visx now; Activity still draws with Chart.js
+  await page.getByRole('tab', { name: 'Activity' }).click();
   await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ colorScheme: 'dark' });
-  const canvases = page.locator('canvas:visible');
-  await expect(canvases).toHaveCount(6);
-  for (const canvas of await canvases.all()) await expect(canvas).toHaveAttribute('aria-label', /\S/);
-  await expectDrawn(canvases);
+  await expectPlots(page, 5);
   await expect(page.getByText("Couldn't draw this view")).toHaveCount(0);
   expect(errors).toEqual([]);
 });

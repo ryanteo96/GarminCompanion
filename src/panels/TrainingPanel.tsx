@@ -1,14 +1,13 @@
 import { useMemo, type ReactNode } from 'react';
-import type { Activity, DayWithLoad } from '../../lib/types.js';
-import { bar, describe, line, weekBars } from '../chart.js';
-import { ChartCard } from '../components/ChartCard.js';
+import type { Activity } from '../../lib/types.js';
 import { Hero } from '../components/Hero.js';
+import { Lines } from '../components/Lines.js';
 import { Scale } from '../components/Scale.js';
 import { ScrollRegion } from '../components/ScrollRegion.js';
 import { SessionItem } from '../components/SessionItem.js';
-import { useLayout } from '../layout.js';
+import { WeekBars } from '../components/WeekBars.js';
 import { fmtDate, num } from '../logic/format.js';
-import { loadSeries, loadSummary, ratioLabel, ratioPos, weekly, type LoadPoint } from '../logic/stats.js';
+import { describe, loadSeries, loadSummary, weekRows, ratioLabel, ratioPos, weekly, type LoadPoint } from '../logic/stats.js';
 import { newestFirst } from '../logic/sports.js';
 import { useStore } from '../store.js';
 import { Num } from '../components/Num.js';
@@ -94,33 +93,18 @@ export function LoadHero({ last, compact, children }: { last: LoadPoint; compact
 export function TrainingPanel() {
   const days = useStore((s) => s.days);
   const activities = useStore((s) => s.activities);
-  const { token } = useLayout();
   const ls = useMemo(() => loadSeries(days), [days]);
   const last = ls[ls.length - 1];
   const since = (n: number): string => days.at(-n)?.date ?? '0000';
 
-  const spec = useMemo(() => {
-    const d: DayWithLoad[] = days;
-    const w = weekly(d, 'load');
-    const wk = weekBars(w, d, token('--ink-load'));
+  const wload = useMemo(() => weekRows(weekly(days, 'load'), days), [days]);
+  const zones = useMemo(() => {
     const minutes = [0, 0, 0, 0, 0];
-    const cutoff = d.at(-28)?.date ?? '0000';
+    const cutoff = days.at(-28)?.date ?? '0000';
     for (const a of activities) if (a.date >= cutoff) a.zones.forEach((s, i) => (minutes[i] += s / 60));
-    return {
-      wloadCaption: `Weekly training load${wk.any ? ' (lighter = partial week)' : ''}`,
-      wload: { labels: w.map((x) => fmtDate(x.week)), datasets: [bar('Load', w.map((x) => x.v), wk.colors)], opts: { summary: describe('Weekly training load', w.map((x) => x.v)), tipTitle: wk.title } },
-      ac: {
-        labels: ls.map((x) => fmtDate(x.date)),
-        datasets: [line('Acute (7-day)', ls.map((x) => x.acute), token('--ink-load')), line('Chronic (weekly avg)', ls.map((x) => x.chronic), token('--mfg'), true)],
-        opts: { summary: `Acute (7-day) and chronic (28-day weekly average) training load. ${describe('Acute load', ls.map((x) => x.acute))}` },
-      },
-      zones: {
-        labels: ZONE_NAMES,
-        datasets: [bar('Minutes', minutes.map(Math.round), ZONE_TOKENS.map((t) => token(t)))],
-        opts: { horizontal: true, summary: `Minutes per heart-rate zone: ${ZONE_NAMES.map((n, i) => `${n} ${Math.round(minutes[i])}`).join(', ')}.` },
-      },
-    };
-  }, [days, activities, ls, token]);
+    return minutes.map(Math.round);
+  }, [days, activities]);
+  const most = Math.max(1, ...zones);
 
   const recent = useMemo(() => [...activities].sort(newestFirst).slice(0, 10), [activities]);
 
@@ -130,9 +114,27 @@ export function TrainingPanel() {
         <Sessions activities={activities} since={since} />
       </LoadHero>
       <div className="grid">
-        <ChartCard caption={spec.wloadCaption} captionId="cap-wload" canvasId="c-wload" type="bar" {...spec.wload} />
-        <ChartCard caption="Acute (7-day) vs chronic (28-day weekly average) load" canvasId="c-ac" type="line" {...spec.ac} />
-        <ChartCard caption="Time in heart-rate zones, last 28 days (minutes)" canvasId="c-zones" type="bar" {...spec.zones} />
+        <figure className="card">
+          <figcaption>Weekly training load</figcaption>
+          <WeekBars label={`${describe('Weekly training load', wload.map((w) => w.v))}${wload.some((w) => w.partial) ? ' Lighter bars are partial weeks.' : ''}`} weeks={wload} v={(w) => w.v} tip={(v) => `Load ${num(v)}`} cls="load" />
+        </figure>
+        <figure className="card ac">
+          <figcaption>Acute (7-day) vs chronic (28-day weekly average) load</figcaption>
+          <Lines label={`Acute (7-day) and chronic (28-day weekly average) training load. ${describe('Acute load', ls.map((x) => x.acute))} Dashed: chronic.`} className="tall" height={220} points={ls} lines={[{ name: 'Acute', cls: 'acute', v: (p) => p.acute }, { name: 'Chronic', cls: 'chronic', v: (p) => p.chronic }]} />
+          <p className="small muted">Solid: acute. Dashed: chronic, from the 28th day.</p>
+        </figure>
+        <figure className="card">
+          <figcaption id="zones-h">Time in heart-rate zones, last 28 days</figcaption>
+          <ul className="hr-zones" aria-labelledby="zones-h">
+            {ZONE_NAMES.map((n, i) => (
+              <li key={n}>
+                <span>{n}</span>
+                <span className="zbar" aria-hidden="true"><i style={{ width: `${(zones[i] / most) * 100}%`, background: `var(${ZONE_TOKENS[i]})` }} /></span>
+                <span className="num">{`${num(zones[i])} min`}</span>
+              </li>
+            ))}
+          </ul>
+        </figure>
         <div className="card wide">
           <h2 className="cap">Recent activities</h2>
           <ScrollRegion id="acts-wrap" label="Recent activities table">

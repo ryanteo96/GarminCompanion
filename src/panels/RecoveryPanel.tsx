@@ -1,15 +1,14 @@
 import { useMemo } from 'react';
 import type { DayKey, DayWithLoad } from '../../lib/types.js';
-import { describe } from '../chart.js';
 import { Battery } from '../components/Battery.js';
 import { Hero } from '../components/Hero.js';
 import { MetricCard } from '../components/MetricCard.js';
 import { NightBar } from '../components/NightBar.js';
 import { Scale } from '../components/Scale.js';
-import { SleepPlot, TrendCard, TrendPlot } from '../components/Trend.js';
+import { SleepPlot, TrendCard, TrendMetric } from '../components/Trend.js';
 import { latest, series14, withAge } from '../logic/days.js';
 import { fmtDate, hm, hmShort, localToday, num } from '../logic/format.js';
-import { explain, loadSeries, loadZone, mean, ratioLabel, readiness, verdict, verdictTone, weekly, type LoadZone, type Readiness, type ReadinessKey } from '../logic/stats.js';
+import { describe, explain, loadSeries, loadZone, mean, ratioLabel, readiness, verdict, verdictTone, weekly, type LoadZone, type Readiness, type ReadinessKey } from '../logic/stats.js';
 import { useStore } from '../store.js';
 import { Num } from '../components/Num.js';
 
@@ -118,7 +117,6 @@ const byWeek = (d: DayWithLoad[], k: DayKey): Map<string, number | null> => new 
 
 // The four Signals over the chart range, each in its ink over your normal range, and the sleep stages.
 function Charts({ days }: { days: DayWithLoad[] }) {
-  const dates = useMemo(() => days.map((d) => d.date), [days]);
   const short = days.length <= 31; // nightly sleep bars for a month or less, weekly averages beyond
   const sleep = useMemo(
     () =>
@@ -130,21 +128,12 @@ function Charts({ days }: { days: DayWithLoad[] }) {
           }),
     [days, short],
   );
-  const trend = (k: DayKey, ink: string, title: string, unit: string, f: (v: number) => string = (v) => num(v)) => {
-    const vs = days.map((d) => d[k]);
-    const avg = mean(vs);
-    return (
-      <TrendCard ink={ink} title={title} empty={avg == null} label={`${describe(title, vs, unit && ` ${unit}`)} Shaded: your normal range.`} figure={<><span className="cap muted">Average</span> <Num>{f(avg ?? 0)}</Num> <span className="unit">{unit}</span></>}>
-        <TrendPlot dates={dates} values={vs} fmt={f} />
-      </TrendCard>
-    );
-  };
   const sleepAvg = mean(days.map((d) => d.sleepH));
   return (
     <div className="grid">
-      {trend('hrv', 'hrv', 'Heart rate variability', 'ms')}
-      {trend('restingHr', 'rhr', 'Resting heart rate', 'bpm')}
-      {trend('bbHigh', 'bb', 'Body Battery, daily peak', '')}
+      <TrendMetric days={days} k="hrv" ink="hrv" title="Heart rate variability" unit="ms" />
+      <TrendMetric days={days} k="restingHr" ink="rhr" title="Resting heart rate" unit="bpm" />
+      <TrendMetric days={days} k="bbHigh" ink="bb" title="Body Battery, daily peak" />
       <TrendCard ink="sleep" title={short ? 'Sleep stages, nightly' : 'Sleep stages, weekly average per night'} empty={sleepAvg == null} label={`Sleep stages (deep, REM, light, awake) in hours. ${describe('Total sleep', days.map((d) => d.sleepH), ' h')}`} figure={<><span className="cap muted">Average</span> <Num>{hm(sleepAvg)}</Num> <span className="unit">asleep</span></>} lead={<NightBar days={days} />}>
         <SleepPlot bars={sleep} tipTitle={(l) => (short ? l : `Week of ${l}`)} />
       </TrendCard>
