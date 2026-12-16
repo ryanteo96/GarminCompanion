@@ -317,10 +317,10 @@ tbody tr:last-child td { border-bottom: 0; }
 .a-name { font-weight: 600; overflow-wrap: anywhere; } .a-date { color: var(--mfg); font-size: 0.875rem; white-space: nowrap; }
 .a-meta { display: flex; flex-wrap: wrap; gap: 2px var(--sp-4); margin-top: 2px; font-size: 0.8125rem; color: var(--mfg); }
 .a-meta span:first-child { color: var(--text); font-weight: 500; }
-.strength .sessions-wrap { border-top: 0; }
-.strength .sessions { grid-template-columns: minmax(0, 1fr); }
-.strength .sessions li { padding: var(--sp-3) 0; border-bottom: 1px solid var(--rule); }
-.strength .sessions li:last-child { border-bottom: 0; }
+.running .sessions-wrap { border-top: 0; }
+.running .sessions { grid-template-columns: minmax(0, 1fr); }
+.running .sessions li { padding: var(--sp-3) 0; border-bottom: 1px solid var(--rule); }
+.running .sessions li:last-child { border-bottom: 0; }
 .pager { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--rule); }
 .pager label { display: flex; align-items: center; gap: var(--sp-2); font-size: 0.875rem; color: var(--mfg); }
 .pager > .muted { margin-right: auto; }

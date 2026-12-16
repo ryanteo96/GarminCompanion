@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { FEEL } from '../components/RunBody.js';
 import { Plot } from '../components/Plot.js';
 import { SportImpact } from '../components/Impact.js';
+import { SessionList } from '../components/SessionList.js';
 import { WeekBars } from '../components/WeekBars.js';
 import { fmtDate, num, pace } from '../logic/format.js';
 import { effortPoints, runWeeks, z2Points } from '../logic/running.js';
-import { sportOf } from '../logic/sports.js';
+import { newestFirst, sportOf } from '../logic/sports.js';
 import { useStore } from '../store.js';
-import { Sessions } from './TrainingPanel.js';
 
 type Z2 = Record<number, { speed: number; hr: number }>;
 
@@ -37,7 +37,6 @@ export function RunningPage() {
   const activities = useStore((s) => s.activities);
   const runs = useMemo(() => activities.filter((a) => sportOf(a.type) === 'running'), [activities]);
   const z2 = useZ2(useMemo(() => runs.map((r) => r.id), [runs]));
-  const since = (n: number): string => days.at(-n)?.date ?? '0000';
 
   const weeks = useMemo(() => runWeeks(days, runs), [days, runs]);
   const zp = useMemo(() => z2Points(runs, z2), [runs, z2]);
@@ -86,7 +85,7 @@ export function RunningPage() {
         {effort('Feel by run', 'feel', (p) => p.feel, feelLabel, '', [0, 25, 50, 75, 100])}
       </div>
       <SportImpact days={days} dates={runs.map((r) => r.date)} noun="runs" />
-      <Sessions activities={runs} since={since} />
+      <SessionList sessions={[...runs].sort(newestFirst)} noun="runs" />
       <p className="small muted">
         Zone 2 is your watch&rsquo;s own Zone 2, and Zone 2 charts cover only runs with stored detail (the last 90 days); weekly charts follow the chart range. Load is Garmin&rsquo;s per-Session figure, or Edwards (1993) from your zone minutes when Garmin gave none. Feel is Garmin&rsquo;s five-step rating and RPE is Borg&rsquo;s CR10 (Borg, 1982). These are estimates, not Garmin&rsquo;s numbers, and not medical advice.
       </p>
