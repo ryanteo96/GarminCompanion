@@ -125,7 +125,7 @@ test('the Strength page draws weekly Sessions, a month table, a body map and the
   await signIn(page);
   await page.goto('/#/activity/strength');
   await expect(page.getByRole('img', { name: /^Strength Sessions per week/ }).locator('rect.bar').first()).toBeAttached();
-  await expect(page.locator('svg.bodymap .region')).toHaveCount(10); // shoulders show front and back
+  await expect(page.locator('svg.bodymap .region')).toHaveCount(11); // shoulders and calves show on both views
   const groups = page.getByRole('list', { name: 'Muscle groups' }).getByRole('button');
   await expect(groups).toHaveCount(9);
   await groups.filter({ hasText: 'Calves' }).click();
