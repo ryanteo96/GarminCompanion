@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
+import { BodyMap } from '../components/BodyMap.js';
 import { SessionItem } from '../components/SessionItem.js';
 import { SportImpact } from '../components/Impact.js';
 import { WeekBars } from '../components/WeekBars.js';
 import { hm, num, sentenceCase } from '../logic/format.js';
 import { newestFirst, sportOf } from '../logic/sports.js';
 import { mean } from '../logic/stats.js';
-import { catName, MUSCLES, strengthMonths, strengthWeeks } from '../logic/strength.js';
+import { catName, MUSCLES, strengthMonths, strengthWeeks, type Muscle } from '../logic/strength.js';
 import { useStore } from '../store.js';
 
 const monthName = (m: string): string => new Date(`${m}-15T12:00:00Z`).toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -25,6 +26,10 @@ export function StrengthPage() {
   const months = useMemo(() => strengthMonths(sessions), [sessions]);
   const full = weeks.filter((w) => !w.partial);
   const wk = weeks.some((w) => w.partial) ? ' Lighter bars are partial weeks.' : '';
+  const perWeek = useMemo(() => Object.fromEntries(MUSCLES.map((m) => [m, mean(full.map((w) => w.muscles[m])) ?? 0])) as Record<Muscle, number>, [full]);
+  const top = Math.max(...Object.values(perWeek));
+  const [chosen, setPick] = useState<Muscle | null>(null);
+  const pick = chosen ?? MUSCLES.reduce((a, b) => (perWeek[b] > perWeek[a] ? b : a)); // the busiest group until one is chosen
   const summarised = sessions.some((s) => s.exercises?.length);
 
   return (
@@ -50,14 +55,25 @@ export function StrengthPage() {
       </div>
       <div className="card">
         <h3 className="cap">Weekly sets per muscle group</h3>
+        <p className="small muted">Average over full weeks. Darker means more sets; tap a group for its trend.</p>
         {summarised ? (
           <div className="muscles">
-            {MUSCLES.map((m) => (
-              <div key={m}>
-                <h4 className="small">{sentenceCase(m)} <span className="muted">{num(mean(full.map((w) => w.muscles[m])) ?? 0, 1)} a week</span></h4>
-                <WeekBars label={`${sentenceCase(m)}: weekly sets, counting 1 per set as a primary mover and 0.5 as a secondary one. ${num(mean(full.map((w) => w.muscles[m])) ?? 0, 1)} a week on average over full weeks.${wk}`} weeks={weeks} v={(w) => w.muscles[m]} tip={(v) => `${num(v, 1)} sets`} cls="fit" short />
-              </div>
-            ))}
+            <BodyMap level={perWeek} selected={pick} onSelect={setPick} />
+            <div>
+              <ul className="muscle-list" aria-label="Muscle groups">
+                {MUSCLES.map((m) => (
+                  <li key={m}>
+                    <button type="button" aria-pressed={m === pick} onClick={() => setPick(m)}>
+                      <i style={{ opacity: perWeek[m] && top ? 0.25 + 0.75 * (perWeek[m] / top) : 0 }} aria-hidden="true" />
+                      {sentenceCase(m)}
+                      <span>{num(perWeek[m], 1)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <h4 className="small">{`${sentenceCase(pick)}, sets per week`}</h4>
+              <WeekBars label={`${sentenceCase(pick)}: weekly sets, counting 1 per set as a primary mover and 0.5 as a secondary one. ${num(perWeek[pick], 1)} a week on average over full weeks.${wk}`} weeks={weeks} v={(w) => w.muscles[pick]} tip={(v) => `${num(v, 1)} sets`} cls="load" short />
+            </div>
           </div>
         ) : (
           <p className="small muted">No exercise summary from Garmin for these Sessions yet. It appears once your watch records the exercises.</p>

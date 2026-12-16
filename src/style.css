@@ -115,9 +115,21 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .bar.km, .bar.fit { fill: var(--ink-fit); } .bar.load { fill: var(--ink-load); }
 .heat-cell { fill: var(--ink-load); } .heat-dow { fill: var(--mfg); font: 0.75rem var(--sans); }
 .bar.partial { fill-opacity: 0.45; }
-.muscles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--sp-4) var(--sp-5); }
-.muscles h4 { margin: 0 0 var(--sp-1); font-weight: 600; }
-.muscles h4 .muted { font-weight: 400; margin-left: var(--sp-1); }
+.muscles { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+@media (max-width: 820px) { .muscles { grid-template-columns: minmax(0, 1fr); } .bodymap { max-width: 340px; justify-self: center; } }
+.muscles h4 { margin: var(--sp-4) 0 var(--sp-1); font-weight: 600; }
+.bodymap { width: 100%; height: auto; }
+.bodymap .body { fill: var(--panel-2); }
+.bodymap .region { fill: var(--ink-load); cursor: pointer; }
+.bodymap .region[data-empty] { fill: var(--panel-2); stroke: var(--rule); }
+.bodymap .region.on { stroke: var(--text); stroke-width: 1.5; }
+.body-label { fill: var(--mfg); font: 0.5rem var(--sans); text-anchor: middle; }
+.muscle-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 2px var(--sp-3); }
+.muscle-list button { width: 100%; min-height: 44px; display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-2); font: 500 0.875rem var(--sans); color: var(--text); background: none; border: 0; border-radius: var(--r-ctl); cursor: pointer; text-align: left; }
+.muscle-list button:hover { background: var(--panel-2); }
+.muscle-list button[aria-pressed="true"] { background: var(--panel-2); font-weight: 600; }
+.muscle-list i { width: 12px; height: 12px; flex: none; border-radius: 4px; background: var(--ink-load); box-shadow: inset 0 0 0 1px var(--rule); }
+.muscle-list span { margin-left: auto; font-family: var(--round); font-weight: 700; font-variant-numeric: tabular-nums; }
 .laps { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .laps th, .laps td { text-align: left; padding: var(--sp-1) var(--sp-2); }
 .laps caption { text-align: left; }

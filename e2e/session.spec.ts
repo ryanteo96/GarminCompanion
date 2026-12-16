@@ -120,12 +120,16 @@ test('a strength Session shows its sets, reps and volume by exercise category', 
   await expect(table.locator('tfoot')).toContainText('Total');
 });
 
-test('the Strength page draws weekly Sessions, a month table and a chart per muscle group', async ({ page }) => {
+test('the Strength page draws weekly Sessions, a month table, a body map and the chosen group trend', async ({ page }) => {
   const errors = watchErrors(page);
   await signIn(page);
   await page.goto('/#/activity/strength');
   await expect(page.getByRole('img', { name: /^Strength Sessions per week/ }).locator('rect.bar').first()).toBeAttached();
-  await expect(page.getByRole('img', { name: /weekly sets, counting 1 per set/ })).toHaveCount(9);
+  await expect(page.locator('svg.bodymap .region')).toHaveCount(10); // shoulders show front and back
+  const groups = page.getByRole('list', { name: 'Muscle groups' }).getByRole('button');
+  await expect(groups).toHaveCount(9);
+  await groups.filter({ hasText: 'Calves' }).click();
+  await expect(page.getByRole('img', { name: /^Calves: weekly sets, counting 1 per set/ })).toBeVisible();
   await expect(page.getByRole('table').filter({ hasText: 'By month' }).locator('tbody tr').first()).toBeVisible();
   await expect(page.getByText(/Pelland et al\., 2025/)).toBeVisible();
   expect(errors).toEqual([]);
